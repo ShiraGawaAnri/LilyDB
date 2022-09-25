@@ -1,0 +1,1174 @@
+{
+  "Id": {
+    "type": "number",
+    "noConditionSearch": true,
+    "i18n": {
+      "zh-CN": "ID"
+    }
+  },
+  "AegisName": {
+    "type": "string",
+    "i18n": {
+      "zh-CN": "AegisName"
+    }
+  },
+  "Name": {
+    "type": "string",
+    "i18n": {
+      "zh-CN": "Name"
+    }
+  },
+  "Type": {
+    "type": "option",
+    "prop": "single",
+    "hasChild": "SubType",
+    "options": {
+      "Healing": {
+        "i18n": {
+          "zh-CN": "恢复物品"
+        }
+      },
+      "Usable": {
+        "i18n": {
+          "zh-CN": "消耗品"
+        }
+      },
+      "Etc": {
+        "i18n": {
+          "zh-CN": "其它"
+        }
+      },
+      "Armor": {
+        "i18n": {
+          "zh-CN": "防具"
+        }
+      },
+      "Weapon": {
+        "i18n": {
+          "zh-CN": "武器"
+        }
+      },
+      "Card": {
+        "i18n": {
+          "zh-CN": "卡片"
+        }
+      },
+      "PetEgg": {
+        "i18n": {
+          "zh-CN": "宠物卵蛋"
+        }
+      },
+      "PetArmor": {
+        "i18n": {
+          "zh-CN": "宠物装备"
+        }
+      },
+      "Ammo": {
+        "i18n": {
+          "zh-CN": "弹药"
+        }
+      },
+      "DelayConsume": {
+        "i18n": {
+          "zh-CN": "延迟消耗品"
+        }
+      },
+      "ShadowGear": {
+        "i18n": {
+          "zh-CN": "影子装备"
+        }
+      },
+      "Cash": {
+        "i18n": {
+          "zh-CN": "商品消耗品"
+        }
+      },
+      "Amulet": {
+        "i18n": {
+          "zh-CN": "护身符"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "AegisName"
+    }
+  },
+  "SubType": {
+    "type": "option",
+    "prop": "single",
+    "watch": "Type",
+    "options": {
+      "Fist": {
+        "i18n": {
+          "zh-CN": "空手"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Dagger": {
+        "i18n": {
+          "zh-CN": "短剑/投掷短剑"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          },
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "1hSword": {
+        "i18n": {
+          "zh-CN": "单手剑"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "2hSword": {
+        "i18n": {
+          "zh-CN": "双手剑"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "1hSpear": {
+        "i18n": {
+          "zh-CN": "单手矛"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "2hSpear": {
+        "i18n": {
+          "zh-CN": "双手矛"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "1hAxe": {
+        "i18n": {
+          "zh-CN": "单手斧"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "2hAxe": {
+        "i18n": {
+          "zh-CN": "双手斧"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Mace": {
+        "i18n": {
+          "zh-CN": "钝器"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Staff": {
+        "i18n": {
+          "zh-CN": "单手杖"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Bow": {
+        "i18n": {
+          "zh-CN": "弓箭"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Knuckle": {
+        "i18n": {
+          "zh-CN": "拳套"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Musical": {
+        "i18n": {
+          "zh-CN": "乐器"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Whip": {
+        "i18n": {
+          "zh-CN": "鞭子"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Book": {
+        "i18n": {
+          "zh-CN": "书"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Katar": {
+        "i18n": {
+          "zh-CN": "拳刃"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Revolver": {
+        "i18n": {
+          "zh-CN": "手枪"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Rifle": {
+        "i18n": {
+          "zh-CN": "来复枪"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Gatling": {
+        "i18n": {
+          "zh-CN": "格林机关枪"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Shotgun": {
+        "i18n": {
+          "zh-CN": "霰弹枪"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Grenade": {
+        "i18n": {
+          "zh-CN": "榴弹发射器/榴弹"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          },
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Huuma": {
+        "i18n": {
+          "zh-CN": "风魔手里剑"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "2hStaff": {
+        "i18n": {
+          "zh-CN": "双手杖"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Weapon"
+          }
+        ]
+      },
+      "Arrow": {
+        "i18n": {
+          "zh-CN": "箭矢"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Bullet": {
+        "i18n": {
+          "zh-CN": "子弹"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Shell": {
+        "i18n": {
+          "zh-CN": "终端"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Shuriken": {
+        "i18n": {
+          "zh-CN": "手里剑"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Kunai": {
+        "i18n": {
+          "zh-CN": "苦无"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "CannonBall": {
+        "i18n": {
+          "zh-CN": "加农炮子弹"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "ThrowWeapon": {
+        "i18n": {
+          "zh-CN": "投掷武器"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Ammo"
+          }
+        ]
+      },
+      "Normal": {
+        "i18n": {
+          "zh-CN": "普通"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Card"
+          }
+        ]
+      },
+      "Enchant": {
+        "i18n": {
+          "zh-CN": "附魔"
+        },
+        "parent-from": [
+          {
+            "Prop": "Type",
+            "Value": "Card"
+          }
+        ]
+      }
+    },
+    "i18n": {
+      "zh-CN": "SubType"
+    }
+  },
+  "Buy": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "买价"
+    }
+  },
+  "Weight": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "重量"
+    }
+  },
+  "Attack": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "攻击力"
+    }
+  },
+  "MagicAttack": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "魔法攻击力"
+    }
+  },
+  "Defense": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "防御力"
+    }
+  },
+  "Range": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "范围"
+    }
+  },
+  "Slots": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "插槽数量"
+    }
+  },
+  "Jobs": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "All": {
+        "i18n": {
+          "zh-CN": "全职业"
+        }
+      },
+      "Novice": {
+        "i18n": {
+          "zh-CN": "初心者"
+        }
+      },
+      "SuperNovice": {
+        "i18n": {
+          "zh-CN": "超级初心者"
+        }
+      },
+      "Swordman": {
+        "i18n": {
+          "zh-CN": "剑士"
+        }
+      },
+      "Merchant": {
+        "i18n": {
+          "zh-CN": "商人"
+        }
+      },
+      "Mage": {
+        "i18n": {
+          "zh-CN": "魔法师"
+        }
+      },
+      "Acolyte": {
+        "i18n": {
+          "zh-CN": "服侍"
+        }
+      },
+      "Archer": {
+        "i18n": {
+          "zh-CN": "弓箭手"
+        }
+      },
+      "Thief": {
+        "i18n": {
+          "zh-CN": "盗贼"
+        }
+      },
+      "Knight": {
+        "i18n": {
+          "zh-CN": "骑士"
+        }
+      },
+      "Crusader": {
+        "i18n": {
+          "zh-CN": "十字军"
+        }
+      },
+      "Blacksmith": {
+        "i18n": {
+          "zh-CN": "铁匠"
+        }
+      },
+      "Alchemist": {
+        "i18n": {
+          "zh-CN": "炼金"
+        }
+      },
+      "Wizard": {
+        "i18n": {
+          "zh-CN": "巫师"
+        }
+      },
+      "Sage": {
+        "i18n": {
+          "zh-CN": "贤者"
+        }
+      },
+      "Priest": {
+        "i18n": {
+          "zh-CN": "牧师"
+        }
+      },
+      "Monk": {
+        "i18n": {
+          "zh-CN": "武僧"
+        }
+      },
+      "Hunter": {
+        "i18n": {
+          "zh-CN": "猎人"
+        }
+      },
+      "BardDancer": {
+        "i18n": {
+          "zh-CN": "诗人/舞者"
+        }
+      },
+      "Assassin": {
+        "i18n": {
+          "zh-CN": "刺客"
+        }
+      },
+      "Rogue": {
+        "i18n": {
+          "zh-CN": "流氓"
+        }
+      },
+      "Taekwon": {
+        "i18n": {
+          "zh-CN": "跆拳"
+        }
+      },
+      "SoulLinker": {
+        "i18n": {
+          "zh-CN": "魂媒"
+        }
+      },
+      "StarGladiator": {
+        "i18n": {
+          "zh-CN": "拳圣"
+        }
+      },
+      "Ninja": {
+        "i18n": {
+          "zh-CN": "忍者"
+        }
+      },
+      "KagerouOboro": {
+        "i18n": {
+          "zh-CN": "影/胧"
+        }
+      },
+      "Gunslinger": {
+        "i18n": {
+          "zh-CN": "枪手"
+        }
+      },
+      "Rebellion": {
+        "i18n": {
+          "zh-CN": "反叛者"
+        }
+      },
+      "Summoner": {
+        "i18n": {
+          "zh-CN": "召唤师"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "职业"
+    }
+  },
+  "Classes": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "All": {
+        "i18n": {
+          "zh-CN": "全部"
+        }
+      },
+      "Normal": {
+        "i18n": {
+          "zh-CN": "普通"
+        }
+      },
+      "Upper": {
+        "i18n": {
+          "zh-CN": "转生"
+        }
+      },
+      "Baby": {
+        "i18n": {
+          "zh-CN": "养子女"
+        }
+      },
+      "Third": {
+        "i18n": {
+          "zh-CN": "3转"
+        }
+      },
+      "Third_Upper": {
+        "i18n": {
+          "zh-CN": "转生3转"
+        }
+      },
+      "Third_Baby": {
+        "i18n": {
+          "zh-CN": "3转养子女"
+        }
+      },
+      "Fourth": {
+        "i18n": {
+          "zh-CN": "4转"
+        }
+      },
+      "All_Upper": {
+        "i18n": {
+          "zh-CN": "所有转生"
+        }
+      },
+      "All_Baby": {
+        "i18n": {
+          "zh-CN": "所有养子女"
+        }
+      },
+      "All_Third": {
+        "i18n": {
+          "zh-CN": "所有3转"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "职阶"
+    }
+  },
+  "Gender": {
+    "type": "option",
+    "prop": "single",
+    "options": {
+      "Female": {
+        "i18n": {
+          "zh-CN": "女性"
+        }
+      },
+      "Male": {
+        "i18n": {
+          "zh-CN": "男性"
+        }
+      },
+      "Both": {
+        "i18n": {
+          "zh-CN": "男性/女性"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "性别"
+    }
+  },
+  "Locations": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "Head_Top": {
+        "i18n": {
+          "zh-CN": "头上"
+        }
+      },
+      "Head_Mid": {
+        "i18n": {
+          "zh-CN": "头中"
+        }
+      },
+      "Head_Low": {
+        "i18n": {
+          "zh-CN": "头下"
+        }
+      },
+      "Armor": {
+        "i18n": {
+          "zh-CN": "盔甲"
+        }
+      },
+      "Right_Hand": {
+        "i18n": {
+          "zh-CN": "右手"
+        }
+      },
+      "Left_Hand": {
+        "i18n": {
+          "zh-CN": "左手"
+        }
+      },
+      "Garment": {
+        "i18n": {
+          "zh-CN": "披肩"
+        }
+      },
+      "Shoes": {
+        "i18n": {
+          "zh-CN": "鞋子"
+        }
+      },
+      "Right_Accessory": {
+        "i18n": {
+          "zh-CN": "饰品(右)"
+        }
+      },
+      "Left_Accessory": {
+        "i18n": {
+          "zh-CN": "饰品(左)"
+        }
+      },
+      "Costume_Head_Top": {
+        "i18n": {
+          "zh-CN": "(时装)头上"
+        }
+      },
+      "Costume_Head_Mid": {
+        "i18n": {
+          "zh-CN": "(时装)头中"
+        }
+      },
+      "Costume_Head_Low": {
+        "i18n": {
+          "zh-CN": "(时装)头下"
+        }
+      },
+      "Costume_Garment": {
+        "i18n": {
+          "zh-CN": "(时装)披肩"
+        }
+      },
+      "Ammo": {
+        "i18n": {
+          "zh-CN": "弹药"
+        }
+      },
+      "Shadow_Armor": {
+        "i18n": {
+          "zh-CN": "(影装)盔甲"
+        }
+      },
+      "Shadow_Weapon": {
+        "i18n": {
+          "zh-CN": "(影装)武器"
+        }
+      },
+      "Shadow_Shield": {
+        "i18n": {
+          "zh-CN": "(影装)盾牌"
+        }
+      },
+      "Shadow_Shoes": {
+        "i18n": {
+          "zh-CN": "(影装)鞋子"
+        }
+      },
+      "Shadow_Right_Accessory": {
+        "i18n": {
+          "zh-CN": "(影装)饰品(右)"
+        }
+      },
+      "Shadow_Left_Accessory": {
+        "i18n": {
+          "zh-CN": "(影装)饰品(左)"
+        }
+      },
+      "Both_Hand": {
+        "i18n": {
+          "zh-CN": "双手"
+        }
+      },
+      "Both_Accessory": {
+        "i18n": {
+          "zh-CN": "饰品(任意)"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "位置"
+    }
+  },
+  "WeaponLevel": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "武器等级"
+    }
+  },
+  "EquipLevelMin": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "装备等级(最低)"
+    }
+  },
+  "EquipLevelMax": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "装备等级(最高)"
+    }
+  },
+  "Refineable": {
+    "i18n": {
+      "zh-CN": "精炼"
+    }
+  },
+  "AliasName": {
+    "type": "string",
+    "i18n": {
+      "zh-CN": "别名"
+    }
+  },
+  "Flags": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "BuyingStore": {
+        "i18n": {
+          "zh-CN": "允许收购"
+        }
+      },
+      "DeadBranch": {
+        "i18n": {
+          "zh-CN": "'枯树枝'属性"
+        }
+      },
+      "Container": {
+        "i18n": {
+          "zh-CN": "'容器'属性"
+        }
+      },
+      "UniqueId": {
+        "i18n": {
+          "zh-CN": "'独立堆叠'属性"
+        }
+      },
+      "BindOnEquip": {
+        "i18n": {
+          "zh-CN": "穿戴立刻绑定"
+        }
+      },
+      "DropAnnounce": {
+        "i18n": {
+          "zh-CN": "掉落提示"
+        }
+      },
+      "NoConsume": {
+        "i18n": {
+          "zh-CN": "不会被消耗"
+        }
+      },
+      "DropEffect": {
+        "type": "option",
+        "options": {
+          "NONE": {
+            "i18n": {
+              "zh-CN": "无"
+            }
+          },
+          "CLIENT": {
+            "i18n": {
+              "zh-CN": "根据客户端"
+            }
+          },
+          "WHITE_PILLAR": {
+            "i18n": {
+              "zh-CN": "白色光柱"
+            }
+          },
+          "BLUE_PILLAR": {
+            "i18n": {
+              "zh-CN": "蓝色光柱"
+            }
+          },
+          "YELLOW_PILLAR": {
+            "i18n": {
+              "zh-CN": "黄色光柱"
+            }
+          },
+          "PURPLE_PILLAR": {
+            "i18n": {
+              "zh-CN": "紫色光柱"
+            }
+          },
+          "GREEN_PILLAR": {
+            "i18n": {
+              "zh-CN": "绿色光柱"
+            }
+          },
+          "RED_PILLAR": {
+            "i18n": {
+              "zh-CN": "红色光柱"
+            }
+          },
+          "ORANGE_PILLAR": {
+            "i18n": {
+              "zh-CN": "橙色光柱"
+            }
+          }
+        },
+        "i18n": {
+          "zh-CN": "掉落特效"
+        }
+      },
+      "ForceUseItem": {
+        "i18n": {
+          "zh-CN": "使用不受状态限制"
+        }
+      },
+      "IgnoreNoFunc": {},
+      "NoConsume2": {
+        "i18n": {
+          "zh-CN": "NoConsume增加技能/坐骑时豁免"
+        }
+      },
+      "NoSkillConsume": {
+        "i18n": {
+          "zh-CN": "不会被技能所消耗"
+        }
+      },
+      "NoDropWithoutPlayer": {
+        "i18n": {
+          "zh-CN": "无人击杀则不掉落"
+        }
+      },
+      "DoDropEvent": {},
+      "TurnIntoCostume": {},
+      "IgnoreScript": {},
+      "IgnoreAutoLoot": {},
+      "IgnoreEquipView": {},
+      "IgnoreRentWhenConsume": {
+        "i18n": {
+          "zh-CN": "租赁道具能被消耗(Lily专用)"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "约束条件"
+    }
+  },
+  "Delay": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "Duration": {
+        "type": "number"
+      },
+      "Status": {
+        "type": "string"
+      }
+    },
+    "i18n": {
+      "zh-CN": "使用延迟"
+    }
+  },
+  "Stack": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "Amount": {
+        "type": "number",
+        "i18n": {
+          "zh-CN": "数量"
+        }
+      },
+      "Inventory": {
+        "i18n": {
+          "zh-CN": "背包"
+        }
+      },
+      "Cart": {
+        "i18n": {
+          "zh-CN": "手推车"
+        }
+      },
+      "Storage": {
+        "i18n": {
+          "zh-CN": "个人仓库"
+        }
+      },
+      "GuildStorage": {
+        "i18n": {
+          "zh-CN": "公会仓库"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "堆叠"
+    }
+  },
+  "NoUse": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "Override": {
+        "type": "number",
+        "i18n": {
+          "zh-CN": "低于权限"
+        }
+      },
+      "Sitting": {
+        "i18n": {
+          "zh-CN": "坐下状态"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "限制使用"
+    }
+  },
+  "Trade": {
+    "type": "option",
+    "prop": "multiple",
+    "options": {
+      "Override": {
+        "type": "number",
+        "i18n": {
+          "zh-CN": "低于权限"
+        }
+      },
+      "NoDrop": {
+        "i18n": {
+          "zh-CN": "禁止抛弃"
+        }
+      },
+      "TradePartner": {
+        "i18n": {
+          "zh-CN": "禁止与伴侣交易"
+        }
+      },
+      "NoSell": {
+        "i18n": {
+          "zh-CN": "禁止贩卖出售"
+        }
+      },
+      "NoCart": {
+        "i18n": {
+          "zh-CN": "禁止存入手推车"
+        }
+      },
+      "NoStorage": {
+        "i18n": {
+          "zh-CN": "禁止存入个人仓库"
+        }
+      },
+      "NoGuildStorage": {
+        "i18n": {
+          "zh-CN": "禁止存入公会仓库"
+        }
+      },
+      "NoMail": {
+        "i18n": {
+          "zh-CN": "禁止添加至邮件"
+        }
+      },
+      "NoAuction": {
+        "i18n": {
+          "zh-CN": "禁止拍卖行上架"
+        }
+      }
+    },
+    "i18n": {
+      "zh-CN": "交易限制"
+    }
+  },
+  "Script": {
+    "type": "text-string",
+    "i18n": {
+      "zh-CN": "脚本"
+    }
+  },
+  "EquipScript": {
+    "type": "text-string",
+    "i18n": {
+      "zh-CN": "穿戴触发脚本"
+    }
+  },
+  "UnEquipScript": {
+    "type": "text-string",
+    "i18n": {
+      "zh-CN": "卸除触发脚本"
+    }
+  }
+}

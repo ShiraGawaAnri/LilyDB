@@ -1,30 +1,123 @@
 <template>
-  <nav>
-    <router-link to="/">Home</router-link> |
-    <router-link to="/about">About</router-link>
-  </nav>
-  <router-view />
+  <a-layout id="sider-bar-layout">
+    <a-layout-sider
+      breakpoint="lg"
+      collapsed-width="0"
+      @collapse="onCollapse"
+      @breakpoint="onBreakpoint"
+    >
+      <div class="logo" />
+      <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
+        <a-sub-menu key="itemdb-service">
+          <template #icon>
+            <mail-outlined />
+          </template>
+          <template #title>物品数据相关</template>
+          <a-menu-item key="itemdb-server">
+            <user-outlined />
+            <span class="nav-text">服务端数据</span>
+            <router-link to="/item_db_server" />
+          </a-menu-item>
+          <a-menu-item key="itemdb-client">
+            <user-outlined />
+            <span class="nav-text">客户端(尚未实现)</span>
+            <router-link to="/item_db_client" />
+          </a-menu-item>
+          <!-- <a-menu-item v-show="logined" key="account-logout">
+            <a-icon type="logout" />
+            <span v-trans>注销登入</span>
+          </a-menu-item> -->
+        </a-sub-menu>
+      </a-menu>
+    </a-layout-sider>
+    <a-layout>
+      <!-- <a-layout-header :style="{ background: '#fff', padding: 0 }" /> -->
+      <a-layout-content :style="{ margin: '8px 0', background: '#141414' }">
+        <div
+          class="main-container"
+          :style="{
+            background: '#141414',
+            height: 'auto',
+          }"
+        >
+          <router-view v-slot="{ Component }">
+            <keep-alive>
+              <component :is="Component" v-if="$route.meta.keepAlive" />
+            </keep-alive>
+            <component :is="Component" v-if="!$route.meta.keepAlive" />
+          </router-view>
+        </div>
+      </a-layout-content>
+      <!-- <a-layout-footer style="text-align: center">
+        Ant Design ©2018 Created by Ant UED
+      </a-layout-footer> -->
+    </a-layout>
+  </a-layout>
 </template>
+<script>
+import {
+  UserOutlined,
+  VideoCameraOutlined,
+  UploadOutlined,
+  MailOutlined,
+} from "@ant-design/icons-vue"
+import { defineComponent, ref } from "vue"
 
-<style lang="scss">
+export default defineComponent({
+  components: {
+    UserOutlined,
+    VideoCameraOutlined,
+    UploadOutlined,
+    MailOutlined,
+  },
+
+  setup() {
+    const onCollapse = (collapsed, type) => {
+      console.log(collapsed, type)
+    }
+
+    const onBreakpoint = (broken) => {
+      console.log(broken)
+    }
+
+    return {
+      selectedKeys: ref(["4"]),
+      onCollapse,
+      onBreakpoint,
+    }
+  },
+})
+</script>
+<style>
+html {
+  background: #001529;
+}
 #app {
-  font-family: Avenir, Helvetica, Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-align: center;
-  color: #2c3e50;
+  height: 100%;
+}
+#sider-bar-layout {
+  height: inherit;
+}
+#sider-bar-layout .logo {
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+  margin: 16px;
+}
+.ant-row-rtl #sider-bar-layout .logo {
+  float: right;
+  margin: 16px 0 16px 24px;
 }
 
-nav {
-  padding: 30px;
+.site-layout-sub-header-background {
+  background: #141414;
+}
 
-  a {
-    font-weight: bold;
-    color: #2c3e50;
+.site-layout-background {
+  background: #141414;
+}
 
-    &.router-link-exact-active {
-      color: #42b983;
-    }
-  }
+[data-theme="dark"] .site-layout-sub-header-background {
+  /* background: #141414; */
+  background: #141414;
 }
 </style>

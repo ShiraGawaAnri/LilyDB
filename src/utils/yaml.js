@@ -1,0 +1,100 @@
+import YAML from "yaml"
+import iconv from "iconv-lite"
+import _ from "lodash"
+import { message } from "ant-design-vue"
+import { begin } from "@/fork"
+const path = window["path"]
+const fs = window["fs"]
+const __dirname = path.resolve(path.dirname(""))
+
+export function readYamlSync(path, encoding = "gbk") {
+  try {
+    let buffer = fs.readFileSync(path)
+    if (encoding.toLowerCase() == "gbk") {
+      buffer = iconv.decode(buffer, "gbk")
+    }
+
+    let data = YAML.parse(buffer.toString())
+    return data
+  } catch (error) {
+    message.error(`读取文件时失败${path},错误:${error}`, 15)
+  }
+}
+
+export function saveYamlSync(path, object, encoding = "gbk") {
+  let yamlString = YAML.stringify(object, {
+    singleQuote: true,
+  })
+  fs.writeFileSync(path, iconv.encode(yamlString, encoding))
+}
+
+export function parseDbYaml(internal_path, map) {
+  const yaml = readYamlSync(internal_path)
+  const { Body, Footer } = yaml
+  let Imports = []
+  if (Footer != undefined) {
+    Imports = Footer.Imports
+  }
+  let addToMap = (internal_path, targetBody) => {
+    let size = targetBody.length
+    for (var i = 0; i < size; i++) {
+      const { Id } = targetBody[i]
+      if (map.get(Id) != undefined) {
+        map.delete(Id)
+      }
+      map.set(Id, targetBody[i])
+    }
+  }
+  if (Array.isArray(Body)) {
+    addToMap(internal_path, Body)
+  }
+  let arr = Array.from(Imports, (item) => item.Path)
+  arr.forEach((internal_path) => {
+    parseDbYaml(path.resolve(__dirname, internal_path), map)
+  })
+}
+
+export function parseDbYaml_ItemDb(prefix, internal_path, array) {
+  const yaml = readYamlSync(internal_path)
+  const { Header, Body, Footer } = yaml
+  let Imports = []
+  if (Footer != undefined) {
+    Imports = Footer.Imports
+  }
+  let item_db_info = {
+    path: "",
+    name: "",
+    header: Header,
+    footer: Footer,
+    data: new Map(),
+  }
+  let index = _.findIndex(array, { path: internal_path })
+  let name = internal_path.split("\\").pop()
+  if (index > -1) {
+    item_db_info = array[index]
+    item_db_info.data = []
+  } else if (Array.isArray(Body)) {
+    item_db_info.path = internal_path
+    item_db_info.name = name ? name.split(".")[0] : "ERROR!"
+    array.unshift(item_db_info)
+  }
+  if (Array.isArray(Body)) {
+    item_db_info.data = [...Body]
+  }
+  let arr = Array.from(Imports, (item) => item.Path)
+  arr.forEach((new_path) => {
+    let s_arr = prefix.split("/")
+    let new_prefix = ""
+    let sn_arr = new_path.split("/")
+    let st_arr = []
+    for (let i = 0; i < s_arr.length; i++) {
+      if (s_arr[i] != sn_arr[0]) {
+        st_arr.push(s_arr[i])
+        continue
+      }
+      break
+    }
+    new_prefix = st_arr.join("/")
+    parseDbYaml_ItemDb(new_prefix, path.resolve(new_prefix, new_path), array)
+  })
+}
