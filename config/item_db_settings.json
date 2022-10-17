@@ -469,6 +469,12 @@
       "zh-CN": "买价"
     }
   },
+  "Sell": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "售价"
+    }
+  },
   "Weight": {
     "type": "number",
     "i18n": {
@@ -892,6 +898,12 @@
   "Refineable": {
     "i18n": {
       "zh-CN": "精炼"
+    }
+  },
+  "View": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "外观编号"
     }
   },
   "AliasName": {

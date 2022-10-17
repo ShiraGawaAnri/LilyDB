@@ -1,23 +1,47 @@
 <template>
-  <a-layout style="max-width: 1600px">
-    <a-layout-header class="tools" style="min-width: 1300px">
-      <a-upload
-        accept=".yml"
-        v-model:file-list="fileList"
-        :before-upload="beforeUpload"
-        :showUploadList="false"
-        action="https://www.mocky.io/v2/5cc8019d300000980a055e76"
+  <a-layout style="max-width: 1720px">
+    <a-layout-header class="tools" style="min-width: 1420px">
+      <a-form
+        name="basic"
+        class="item-load"
+        :label-col="{ span: 8 }"
+        :wrapper-col="{ span: 16 }"
+        style="margin-top: 8px; width: 320px"
       >
-        <a-button :loading="spinning">
-          <upload-outlined></upload-outlined>
-          加载Item Db
-        </a-button>
-      </a-upload>
+        <a-form-item label="加载选择" :class="['item-form']">
+          <a-upload
+            accept=".yml"
+            v-model:file-list="fileList"
+            :before-upload="beforeUpload"
+            :showUploadList="false"
+            action=""
+          >
+            <a-button :loading="spinning">
+              <upload-outlined></upload-outlined>
+              加载Item Db
+            </a-button>
+          </a-upload>
+        </a-form-item>
+        <a-form-item label="编码" :class="['item-form']">
+          <a-select
+            v-model:value="fileEncoding"
+            :options="fileEncodingOptions"
+          ></a-select>
+        </a-form-item>
+      </a-form>
+
+      <!-- <a-button
+        style="margin-left: 25px"
+        :loading="spinning"
+        @click="showReferDrawer"
+      >
+        展开参照列表
+      </a-button> -->
     </a-layout-header>
     <a-spin :tip="'正在加载中,请稍等...'" :spinning="spinning" size="large">
       <a-layout style="background: #001529">
         <a-layout-content
-          style="min-width: 600px; width: 600px; max-width: 600px"
+          style="min-width: 720px; width: 720px; max-width: 720px"
         >
           <a-divider />
           <!-- <a-radio-group v-model:value="viewTabMode" :style="{ marginBottom: '8px' }">
@@ -38,7 +62,19 @@
             <a-tab-pane
               v-for="(item, index) of viewTabContent"
               :key="item.Key"
-              :tab="item.DefaultTab ? `预览` : `${item.Name}`"
+              :tab="
+                item.DefaultTab
+                  ? `预览`
+                  : `${
+                      item.Type &&
+                      ['weapon', 'armor'].includes(item.Type.toLowerCase())
+                        ? item.Name +
+                          '[' +
+                          (item.Slots >= 0 ? item.Slots : 0) +
+                          ']'
+                        : item.Name
+                    }`
+              "
               :closable="!item.DefaultTab"
             >
               <a-form
@@ -47,7 +83,7 @@
                 :model="item"
                 :label-col="labelCol"
                 :wrapper-col="wrapperCol"
-                style="min-width: 600px"
+                style="min-width: 720px"
               >
                 <a-collapse
                   v-model:activeKey="activeColKey"
@@ -73,7 +109,7 @@
                           class="short"
                           label="AegisName"
                           :label-col="
-                            KeyToConfig.get('AegisName').labelColStyle
+                            showKeyToConfig.get('AegisName').labelColStyle
                           "
                         >
                           <a-input
@@ -84,7 +120,7 @@
                         ><a-form-item
                           class="short flex-label"
                           label="Name"
-                          :label-col="KeyToConfig.get('Name').labelColStyle"
+                          :label-col="showKeyToConfig.get('Name').labelColStyle"
                         >
                           <a-input
                             v-model:value="item.Name"
@@ -97,7 +133,7 @@
                         ><a-form-item
                           class="short"
                           label="Type"
-                          :label-col="KeyToConfig.get('Type').labelColStyle"
+                          :label-col="showKeyToConfig.get('Type').labelColStyle"
                         >
                           <a-select
                             v-model:value="item.Type"
@@ -112,7 +148,9 @@
                         ><a-form-item
                           class="short"
                           label="SubType"
-                          :label-col="KeyToConfig.get('SubType').labelColStyle"
+                          :label-col="
+                            showKeyToConfig.get('SubType').labelColStyle
+                          "
                         >
                           <a-select
                             v-model:value="item.SubType"
@@ -129,7 +167,7 @@
                         ><a-form-item
                           class="min-short"
                           label="Buy"
-                          :label-col="KeyToConfig.get('Buy').labelColStyle"
+                          :label-col="showKeyToConfig.get('Buy').labelColStyle"
                         >
                           <a-input-number
                             v-model:value="item.Buy"
@@ -142,7 +180,7 @@
                         ><a-form-item
                           class="min-short"
                           label="Sell"
-                          :label-col="KeyToConfig.get('Sell').labelColStyle"
+                          :label-col="showKeyToConfig.get('Sell').labelColStyle"
                         >
                           <a-input-number
                             v-model:value="item.Sell"
@@ -155,7 +193,9 @@
                         ><a-form-item
                           class="min-short"
                           label="Weight"
-                          :label-col="KeyToConfig.get('Weight').labelColStyle"
+                          :label-col="
+                            showKeyToConfig.get('Weight').labelColStyle
+                          "
                         >
                           <a-input-number
                             v-model:value="item.Weight"
@@ -170,7 +210,9 @@
                         ><a-form-item
                           class="min-short"
                           label="Attack"
-                          :label-col="KeyToConfig.get('Attack').labelColStyle"
+                          :label-col="
+                            showKeyToConfig.get('Attack').labelColStyle
+                          "
                         >
                           <a-input-number
                             v-model:value="item.Attack"
@@ -184,7 +226,7 @@
                           class="min-short"
                           label="MagicAttack"
                           :label-col="
-                            KeyToConfig.get('MagicAttack').labelColStyle
+                            showKeyToConfig.get('MagicAttack').labelColStyle
                           "
                         >
                           <a-input-number
@@ -199,7 +241,7 @@
                     <a-form-item
                       class="min-short"
                       label="Defense"
-                      :label-col="KeyToConfig.get('Defense').labelColStyle"
+                      :label-col="showKeyToConfig.get('Defense').labelColStyle"
                     >
                       <a-input-number
                         v-model:value="item.Defense"
@@ -214,7 +256,9 @@
                         ><a-form-item
                           class="min-short"
                           label="Range"
-                          :label-col="KeyToConfig.get('Range').labelColStyle"
+                          :label-col="
+                            showKeyToConfig.get('Range').labelColStyle
+                          "
                         >
                           <a-input-number
                             v-model:value="item.Range"
@@ -227,7 +271,9 @@
                         ><a-form-item
                           class="min-short"
                           label="Slots"
-                          :label-col="KeyToConfig.get('Slots').labelColStyle"
+                          :label-col="
+                            showKeyToConfig.get('Slots').labelColStyle
+                          "
                         >
                           <a-input-number
                             v-model:value="item.Slots"
@@ -240,7 +286,7 @@
 
                     <a-form-item
                       label="Jobs"
-                      :label-col="KeyToConfig.get('Jobs').labelColStyle"
+                      :label-col="showKeyToConfig.get('Jobs').labelColStyle"
                     >
                       <span v-if="!item.Jobs || item.Jobs.length === 0"
                         >全职业 或
@@ -266,7 +312,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Classes"
-                      :label-col="KeyToConfig.get('Classes').labelColStyle"
+                      :label-col="showKeyToConfig.get('Classes').labelColStyle"
                     >
                       <span v-if="!item.Classes || item.Classes.length === 0"
                         >全阶级 或
@@ -292,7 +338,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Gender"
-                      :label-col="KeyToConfig.get('Gender').labelColStyle"
+                      :label-col="showKeyToConfig.get('Gender').labelColStyle"
                     >
                       <a-select
                         v-model:value="item.Gender"
@@ -306,7 +352,9 @@
                     </a-form-item>
                     <a-form-item
                       label="Locations"
-                      :label-col="KeyToConfig.get('Locations').labelColStyle"
+                      :label-col="
+                        showKeyToConfig.get('Locations').labelColStyle
+                      "
                     >
                       <span
                         v-if="!item.Locations || item.Locations.length === 0"
@@ -362,7 +410,9 @@
                     </a-form-item>
                     <a-form-item
                       label="Refineable"
-                      :label-col="KeyToConfig.get('Refineable').labelColStyle"
+                      :label-col="
+                        showKeyToConfig.get('Refineable').labelColStyle
+                      "
                     >
                       <a-switch v-model:checked="item.Refineable">
                         <template #checkedChildren><check-outlined /></template>
@@ -374,7 +424,7 @@
                     <a-form-item
                       class="min-short"
                       label="View"
-                      :label-col="KeyToConfig.get('View').labelColStyle"
+                      :label-col="showKeyToConfig.get('View').labelColStyle"
                     >
                       <a-input
                         v-model:value="item.View"
@@ -384,7 +434,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Flags"
-                      :label-col="KeyToConfig.get('Flags').labelColStyle"
+                      :label-col="showKeyToConfig.get('Flags').labelColStyle"
                     >
                       <span v-if="!item.Flags || item.Flags.length === 0"
                         >无约束 或
@@ -410,7 +460,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Delay"
-                      :label-col="KeyToConfig.get('Delay').labelColStyle"
+                      :label-col="showKeyToConfig.get('Delay').labelColStyle"
                     >
                       <span v-if="!item.Delay || item.Delay.length === 0"
                         >无使用延迟 或
@@ -436,7 +486,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Stack"
-                      :label-col="KeyToConfig.get('Stack').labelColStyle"
+                      :label-col="showKeyToConfig.get('Stack').labelColStyle"
                     >
                       <span v-if="!item.Stack || item.Stack.length === 0"
                         >不限制堆叠 或
@@ -462,7 +512,7 @@
                     </a-form-item>
                     <a-form-item
                       label="NoUse"
-                      :label-col="KeyToConfig.get('NoUse').labelColStyle"
+                      :label-col="showKeyToConfig.get('NoUse').labelColStyle"
                     >
                       <span v-if="!item.NoUse || item.NoUse.length === 0"
                         >不限制使用 或
@@ -488,7 +538,7 @@
                     </a-form-item>
                     <a-form-item
                       label="Trade"
-                      :label-col="KeyToConfig.get('Trade').labelColStyle"
+                      :label-col="showKeyToConfig.get('Trade').labelColStyle"
                     >
                       <span v-if="!item.Trade || item.Trade.length === 0"
                         >不限制物品移动 或
@@ -519,7 +569,7 @@
                   <a-collapse-panel key="2" header="Script">
                     <a-form-item
                       label="Script"
-                      :label-col="KeyToConfig.get('Script').labelColStyle"
+                      :label-col="showKeyToConfig.get('Script').labelColStyle"
                     >
                       <a-textarea
                         v-model:value="item.Script"
@@ -534,7 +584,9 @@
                   <a-collapse-panel key="3" header="EquipScript">
                     <a-form-item
                       label="EquipScript"
-                      :label-col="KeyToConfig.get('EquipScript').labelColStyle"
+                      :label-col="
+                        showKeyToConfig.get('EquipScript').labelColStyle
+                      "
                     >
                       <a-textarea
                         v-model:value="item.EquipScript"
@@ -550,7 +602,7 @@
                     <a-form-item
                       label="UnEquipScript"
                       :label-col="
-                        KeyToConfig.get('UnEquipScript').labelColStyle
+                        showKeyToConfig.get('UnEquipScript').labelColStyle
                       "
                     >
                       <a-textarea
@@ -590,8 +642,8 @@
                     >重置改动</a-button
                   >
                 </a-form-item>
-              </a-form></a-tab-pane
-            >
+              </a-form>
+            </a-tab-pane>
           </a-tabs>
         </a-layout-content>
 
@@ -611,6 +663,23 @@
                 animated
                 size="small"
               >
+                <template #leftExtra>
+                  <a-badge
+                    v-if="referList.length"
+                    :count="referList.length"
+                    color="#f50"
+                    :numberStyle="{ top: '5px', zoom: 0.85 }"
+                  >
+                    <a-button
+                      class="tabs-extra-demo-button"
+                      size="small"
+                      @click="showReferDrawer"
+                    >
+                      <template #icon><BarsOutlined /></template>
+                      展开参照</a-button
+                    >
+                  </a-badge>
+                </template>
                 <template #rightExtra>
                   <a-button
                     class="tabs-extra-demo-button"
@@ -634,6 +703,22 @@
                   :key="itemDataBase.path"
                   :tab="`${itemDataBase.name}`"
                 >
+                  <!-- <div>
+                    <div style="margin-bottom: 16px">
+                      <a-button
+                        type="primary"
+                        :disabled="!hasSelected"
+                        @click="combineEdit(selectedRowKeys)"
+                      >
+                        批量编辑
+                      </a-button>
+                      <span style="margin-left: 8px">
+                        <template v-if="hasSelected">
+                          {{ `Selected ${selectedRowKeys.length} items` }}
+                        </template>
+                      </span>
+                    </div>:row-selection="rowSelection"
+                  </div> -->
                   <a-table
                     :columns="columns"
                     :data-source="itemDataBase.data"
@@ -648,9 +733,16 @@
                   >
                     <template #bodyCell="{ column, text, record }">
                       <template v-if="column.key === 'operation'">
-                        <a @click="onJoinViewTab(record)">{{
-                          !text || "编辑"
-                        }}</a>
+                        <a
+                          v-if="column.func === 'edit'"
+                          @click="onJoinViewTab(record)"
+                          >{{ !text || column.text }}</a
+                        >
+                        <a
+                          v-else-if="column.func === 'refer'"
+                          @click="onAddRefer(record)"
+                          >{{ !text || column.text }}</a
+                        >
                       </template>
                     </template>
                   </a-table>
@@ -668,7 +760,54 @@
                   :key="index + 3"
                   :header="`关键字 '${search.val}' 结果:${search.count} (${search.date})`"
                 >
-                  <a-list
+                  <div>
+                    <div style="margin-bottom: 16px">
+                      <a-button
+                        type="primary"
+                        :disabled="!searchHasSelected"
+                        @click="combineEdit(searchSelectedRowKeys)"
+                      >
+                        批量编辑
+                      </a-button>
+                      <span style="margin-left: 8px">
+                        <template v-if="searchHasSelected">
+                          {{ `Selected ${searchSelectedRowKeys.length} items` }}
+                        </template>
+                      </span>
+                    </div>
+                  </div>
+                  <a-table
+                    :row-selection="searchRowSelection"
+                    :columns="searchColumns"
+                    :data-source="search.results"
+                    :scroll="{ x: 200, y: 700 }"
+                    :pagination="{
+                      responsive: true,
+                      hideOnSinglePage: true,
+                      showQuickJumper:
+                        search.results && search.results.length >= 2000,
+                    }"
+                  >
+                    <template #bodyCell="{ column, text, record }">
+                      <template v-if="column.dataIndex === 'Id'">
+                        <a @click="onReplaceViewBySearch(record)">{{ text }}</a>
+                      </template>
+                      <template v-else-if="column.key === 'operation'">
+                        <a
+                          v-if="column.func === 'edit'"
+                          @click="onJoinViewTab(record)"
+                          >{{ !text || column.text }}</a
+                        >
+                        <a
+                          v-else-if="column.func === 'refer'"
+                          @click="onAddRefer(record)"
+                          >{{ !text || column.text }}</a
+                        >
+                      </template>
+                    </template>
+                  </a-table>
+
+                  <!-- <a-list
                     item-layout="horizontal"
                     :data-source="search.results"
                     :pagination="{
@@ -693,14 +832,11 @@
                               `Id:${item.Id} Name:${item.Name}`
                             }}</a>
                           </template>
-                          <!-- <template #avatar>
-                          <a-avatar :src="item.picture.large" />
-                        </template> -->
                         </a-list-item-meta>
                         <div>{{ item.PathName }}</div>
                       </a-list-item>
                     </template>
-                  </a-list>
+                  </a-list> -->
                 </a-collapse-panel>
               </a-collapse>
             </a-collapse-panel>
@@ -785,7 +921,7 @@
         class="short"
         label="ID"
         name="Id"
-        :label-col="KeyToConfig.get('Id').labelColStyle"
+        :label-col="defaultKeyToConfig.get('Id').labelColStyle"
         :rules="[
           {
             required: true,
@@ -806,7 +942,7 @@
       <a-form-item
         class="short"
         label="AegisName"
-        :label-col="KeyToConfig.get('AegisName').labelColStyle"
+        :label-col="defaultKeyToConfig.get('AegisName').labelColStyle"
         name="AegisName"
       >
         <a-input
@@ -817,7 +953,7 @@
       <a-form-item
         class="short flex-label"
         label="Name"
-        :label-col="KeyToConfig.get('Name').labelColStyle"
+        :label-col="defaultKeyToConfig.get('Name').labelColStyle"
         name="Name"
       >
         <a-input
@@ -993,6 +1129,1039 @@
       </a-form-item>
     </a-form>
   </a-drawer>
+  <a-drawer
+    title="参照列表"
+    placement="right"
+    :visible="referVisible"
+    size="large"
+    @close="closeReferDrawer"
+    :mask="false"
+    :maskClosable="false"
+  >
+    <template #extra>
+      <a-button
+        v-if="referList.length > 0"
+        style="margin-right: 8px"
+        @click="onRemoveAllRefer"
+        >全部移除</a-button
+      >
+    </template>
+    <a-list :data-source="referList" bordered>
+      <template #renderItem="{ item }">
+        <a-list-item :key="`a-${item.Key}`">
+          <template #actions
+            ><a @click="showReferChildrenDrawer(item)">展示内容</a
+            ><a @click="onRemoveThisRefer(item)">移除</a></template
+          >
+          <a-list-item-meta>
+            <template #title>
+              <a @click="showReferChildrenDrawer(item)">{{
+                `Id:${item.Id} Name:${item.Name}`
+              }}</a>
+            </template>
+            <!-- <template #avatar>
+              <a-avatar
+                src="https://gw.alipayobjects.com/zos/rmsportal/BiazfanxmamNRoxxVxka.png"
+              />
+            </template> -->
+          </a-list-item-meta>
+          <div>{{ item.PathName }}</div>
+        </a-list-item>
+      </template>
+    </a-list>
+    <a-drawer
+      v-model:visible="childrenReferVisible"
+      :title="`Id:${referItem.Id} Name:${referItem.Name}`"
+      :width="720"
+      :mask="false"
+      :maskClosable="false"
+    >
+      <a-form
+        class="item-db-form-refer"
+        :ref="formRefRefer"
+        :model="referItem"
+        :label-col="labelCol"
+        :wrapper-col="wrapperCol"
+        style="min-width: 600px"
+      >
+        <a-collapse
+          v-model:activeKey="activeColKey"
+          expand-icon-position="left"
+        >
+          <a-collapse-panel key="1" header="Main Attribute">
+            <a-form-item label="ID">
+              <a-space :size="72">
+                <span>{{ referItem.Id }}</span>
+                <a-input
+                  v-if="referItem.Path"
+                  :value="referItem.Path"
+                  :disabled="true"
+                  :addonBefore="'来源:'"
+                  size="small"
+                  style="width: 300px"
+                />
+              </a-space>
+            </a-form-item>
+            <a-row justify="start">
+              <a-col :span="12"
+                ><a-form-item
+                  class="short"
+                  label="AegisName"
+                  :label-col="defaultKeyToConfig.get('AegisName').labelColStyle"
+                >
+                  <a-input
+                    v-model:value="referItem.AegisName"
+                    placeholder="AegisName" /></a-form-item
+              ></a-col>
+              <a-col :span="12"
+                ><a-form-item
+                  class="short flex-label"
+                  label="Name"
+                  :label-col="defaultKeyToConfig.get('Name').labelColStyle"
+                >
+                  <a-input
+                    v-model:value="referItem.Name"
+                    placeholder="Name"
+                  /> </a-form-item
+              ></a-col>
+            </a-row>
+            <a-row justify="start">
+              <a-col :span="12"
+                ><a-form-item
+                  class="short"
+                  label="Type"
+                  :label-col="defaultKeyToConfig.get('Type').labelColStyle"
+                >
+                  <a-select
+                    v-model:value="referItem.Type"
+                    show-search
+                    allowClear
+                    placeholder="Select item type"
+                    :options="referItem['FormSetting']['Type']"
+                    :filter-option="filterOption"
+                  ></a-select> </a-form-item
+              ></a-col>
+              <a-col :span="12"
+                ><a-form-item
+                  class="short"
+                  label="SubType"
+                  :label-col="defaultKeyToConfig.get('SubType').labelColStyle"
+                >
+                  <a-select
+                    v-model:value="referItem.SubType"
+                    show-search
+                    allowClear
+                    placeholder="Select item subtype"
+                    :options="referItem['FormSetting']['SubType']"
+                    :filter-option="filterOption"
+                  ></a-select> </a-form-item
+              ></a-col>
+            </a-row>
+            <a-row justify="start">
+              <a-col :span="8"
+                ><a-form-item
+                  class="min-short"
+                  label="Buy"
+                  :label-col="defaultKeyToConfig.get('Buy').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Buy"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+              <a-col :span="8"
+                ><a-form-item
+                  class="min-short"
+                  label="Sell"
+                  :label-col="defaultKeyToConfig.get('Sell').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Sell"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+              <a-col :span="8"
+                ><a-form-item
+                  class="min-short"
+                  label="Weight"
+                  :label-col="defaultKeyToConfig.get('Weight').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Weight"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+            </a-row>
+            <a-row justify="start">
+              <a-col :span="12"
+                ><a-form-item
+                  class="min-short"
+                  label="Attack"
+                  :label-col="defaultKeyToConfig.get('Attack').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Attack"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+              <a-col :span="12"
+                ><a-form-item
+                  class="min-short"
+                  label="MagicAttack"
+                  :label-col="
+                    defaultKeyToConfig.get('MagicAttack').labelColStyle
+                  "
+                >
+                  <a-input-number
+                    v-model:value="referItem.MagicAttack"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+            </a-row>
+
+            <a-form-item
+              class="min-short"
+              label="Defense"
+              :label-col="defaultKeyToConfig.get('Defense').labelColStyle"
+            >
+              <a-input-number
+                v-model:value="referItem.Defense"
+                placeholder=">= 0"
+                :allowClear="true"
+                :min="0"
+              />
+            </a-form-item>
+
+            <a-row justify="start">
+              <a-col :span="12"
+                ><a-form-item
+                  class="min-short"
+                  label="Range"
+                  :label-col="defaultKeyToConfig.get('Range').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Range"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+              <a-col :span="12"
+                ><a-form-item
+                  class="min-short"
+                  label="Slots"
+                  :label-col="defaultKeyToConfig.get('Slots').labelColStyle"
+                >
+                  <a-input-number
+                    v-model:value="referItem.Slots"
+                    placeholder=">= 0"
+                    :allowClear="true"
+                    :min="0"
+                  /> </a-form-item
+              ></a-col>
+            </a-row>
+
+            <a-form-item
+              label="Jobs"
+              :label-col="defaultKeyToConfig.get('Jobs').labelColStyle"
+            >
+              <span v-if="!referItem.Jobs || referItem.Jobs.length === 0"
+                >全职业
+              </span>
+              <a-tag
+                v-else
+                :closable="false"
+                v-for="tag in referItem.Jobs"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="Classes"
+              :label-col="defaultKeyToConfig.get('Classes').labelColStyle"
+            >
+              <span v-if="!referItem.Classes || referItem.Classes.length === 0"
+                >全阶级
+              </span>
+              <a-tag
+                v-else
+                closable
+                v-for="tag in referItem.Classes"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="Gender"
+              :label-col="defaultKeyToConfig.get('Gender').labelColStyle"
+            >
+              <a-select
+                v-model:value="referItem.Gender"
+                show-search
+                allowClear
+                placeholder="Select gender"
+                :options="referItem['FormSetting']['Gender']"
+                :filter-option="filterOption"
+                style="width: 150px"
+              ></a-select>
+            </a-form-item>
+            <a-form-item
+              label="Locations"
+              :label-col="defaultKeyToConfig.get('Locations').labelColStyle"
+            >
+              <span
+                v-if="!referItem.Locations || referItem.Locations.length === 0"
+                >未设定位置
+              </span>
+              <a-tag
+                v-else
+                closable
+                v-for="tag in referItem.Locations"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item label="EquipLevel">
+              <a-input-group compact>
+                <a-input
+                  v-model:value="referItem.EquipLevelMin"
+                  style="width: 120px; text-align: center"
+                  placeholder="EquipLevelMin"
+                />
+                <a-input
+                  v-model:value="tval"
+                  style="
+                    width: 30px;
+                    border-left: 0;
+                    pointer-events: none;
+                    background-color: #fff;
+                  "
+                  placeholder="~"
+                  disabled
+                />
+                <a-input
+                  v-model:value="referItem.EquipLevelMax"
+                  style="width: 120px; text-align: center; border-left: 0"
+                  placeholder="EquipLevelMax"
+                />
+              </a-input-group>
+            </a-form-item>
+            <a-form-item
+              label="Refineable"
+              :label-col="defaultKeyToConfig.get('Refineable').labelColStyle"
+            >
+              <a-switch v-model:checked="referItem.Refineable">
+                <template #checkedChildren><check-outlined /></template>
+                <template #unCheckedChildren><close-outlined /></template>
+              </a-switch>
+            </a-form-item>
+            <a-form-item
+              class="min-short"
+              label="View"
+              :label-col="defaultKeyToConfig.get('View').labelColStyle"
+            >
+              <a-input
+                v-model:value="referItem.View"
+                placeholder=">= 0"
+                :allowClear="true"
+              />
+            </a-form-item>
+            <a-form-item
+              label="Flags"
+              :label-col="defaultKeyToConfig.get('Flags').labelColStyle"
+            >
+              <span v-if="!referItem.Flags || referItem.Flags.length === 0"
+                >无约束
+              </span>
+              <a-tag v-else closable v-for="tag in referItem.Flags" :key="tag">
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="Delay"
+              :label-col="defaultKeyToConfig.get('Delay').labelColStyle"
+            >
+              <span v-if="!referItem.Delay || referItem.Delay.length === 0"
+                >无使用延迟
+              </span>
+              <a-tag
+                v-else
+                :closable="false"
+                v-for="tag in referItem.Delay"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="Stack"
+              :label-col="defaultKeyToConfig.get('Stack').labelColStyle"
+            >
+              <span v-if="!referItem.Stack || referItem.Stack.length === 0"
+                >不限制堆叠
+              </span>
+              <a-tag
+                v-else
+                :closable="false"
+                v-for="tag in referItem.Stack"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="NoUse"
+              :label-col="defaultKeyToConfig.get('NoUse').labelColStyle"
+            >
+              <span v-if="!referItem.NoUse || referItem.NoUse.length === 0"
+                >不限制使用
+              </span>
+              <a-tag
+                v-else
+                :closable="false"
+                v-for="tag in referItem.NoUse"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <a-form-item
+              label="Trade"
+              :label-col="defaultKeyToConfig.get('Trade').labelColStyle"
+            >
+              <span v-if="!referItem.Trade || referItem.Trade.length === 0"
+                >不限制物品移动
+              </span>
+              <a-tag
+                v-else
+                :closable="false"
+                v-for="tag in referItem.Trade"
+                :key="tag"
+              >
+                {{ tag }}
+              </a-tag>
+            </a-form-item>
+            <template #extra
+              ><setting-outlined @click="handleExpandClick"
+            /></template>
+          </a-collapse-panel>
+          <a-collapse-panel key="2" header="Script">
+            <a-form-item
+              label="Script"
+              :label-col="defaultKeyToConfig.get('Script').labelColStyle"
+            >
+              <a-textarea
+                v-model:value="referItem.Script"
+                :auto-size="{ minRows: 10 }"
+                style="white-space: pre-wrap"
+              />
+            </a-form-item>
+            <template #extra
+              ><setting-outlined @click="handleExpandClick"
+            /></template>
+          </a-collapse-panel>
+          <a-collapse-panel key="3" header="EquipScript">
+            <a-form-item
+              label="EquipScript"
+              :label-col="defaultKeyToConfig.get('EquipScript').labelColStyle"
+            >
+              <a-textarea
+                v-model:value="referItem.EquipScript"
+                :auto-size="{ minRows: 10 }"
+                style="white-space: pre-wrap"
+              />
+            </a-form-item>
+            <template #extra
+              ><setting-outlined @click="handleExpandClick"
+            /></template>
+          </a-collapse-panel>
+          <a-collapse-panel key="4" header="UnEquipScript">
+            <a-form-item
+              label="UnEquipScript"
+              :label-col="defaultKeyToConfig.get('UnEquipScript').labelColStyle"
+            >
+              <a-textarea
+                v-model:value="referItem.UnEquipScript"
+                :auto-size="{ minRows: 10 }"
+                style="white-space: pre-wrap"
+              />
+            </a-form-item>
+            <template #extra
+              ><setting-outlined @click="handleExpandClick"
+            /></template>
+          </a-collapse-panel>
+        </a-collapse>
+      </a-form>
+    </a-drawer>
+  </a-drawer>
+  <a-modal
+    ref="combineEditModalRef"
+    v-model:visible="combineEditModalVisible"
+    @ok="handleCombineEditRefOk"
+    :afterClose="combineEditModalRefAfterClose"
+    :width="800"
+    :okText="'确认批量修改'"
+    :cancelText="'取消'"
+    :closable="false"
+    :maskClosable="false"
+    style="top: 25px"
+  >
+    <a-form
+      class="item-db-form-combine-edit"
+      :ref="combineEditFormRef"
+      :model="combineEditItem"
+      :label-col="labelCol"
+      :wrapper-col="wrapperCol"
+      style="min-width: 720px"
+    >
+      <a-collapse
+        v-model:activeKey="activeCombineEditColKey"
+        expand-icon-position="left"
+      >
+        <a-collapse-panel key="1" header="Main Attribute">
+          <a-form-item label="ID">
+            <a-space :size="72">
+              <span>{{ combineEditItem.Id }}</span>
+            </a-space>
+          </a-form-item>
+          <a-row justify="start">
+            <a-col :span="12">
+              <a-form-item
+                class="short"
+                label="AegisName"
+                :label-col="
+                  combineEditKeyToConfig.get('AegisName').labelColStyle
+                "
+              >
+                <a-input
+                  v-model:value="combineEditItem.AegisName"
+                  placeholder="AegisName"
+                />
+              </a-form-item>
+            </a-col>
+            <a-col :span="12"
+              ><a-form-item
+                class="short flex-label"
+                label="Name"
+                :label-col="combineEditKeyToConfig.get('Name').labelColStyle"
+              >
+                <a-input
+                  v-model:value="combineEditItem.Name"
+                  placeholder="Name"
+                /> </a-form-item
+            ></a-col>
+          </a-row>
+          <a-row justify="start">
+            <a-col :span="12"
+              ><a-form-item
+                class="short"
+                label="Type"
+                :label-col="combineEditKeyToConfig.get('Type').labelColStyle"
+              >
+                <a-select
+                  v-model:value="combineEditItem.Type"
+                  show-search
+                  allowClear
+                  placeholder="Select item type"
+                  :options="combineEditItem['FormSetting']['Type']"
+                  :filter-option="filterOption"
+                ></a-select> </a-form-item
+            ></a-col>
+            <a-col :span="12"
+              ><a-form-item
+                class="short"
+                label="SubType"
+                :label-col="combineEditKeyToConfig.get('SubType').labelColStyle"
+              >
+                <a-select
+                  v-model:value="combineEditItem.SubType"
+                  show-search
+                  allowClear
+                  placeholder="Select item subtype"
+                  :options="combineEditItem['FormSetting']['SubType']"
+                  :filter-option="filterOption"
+                ></a-select> </a-form-item
+            ></a-col>
+          </a-row>
+          <a-row justify="start">
+            <a-col :span="8"
+              ><a-form-item
+                class="min-short"
+                label="Buy"
+                :label-col="combineEditKeyToConfig.get('Buy').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Buy"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+            <a-col :span="8"
+              ><a-form-item
+                class="min-short"
+                label="Sell"
+                :label-col="combineEditKeyToConfig.get('Sell').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Sell"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+            <a-col :span="8"
+              ><a-form-item
+                class="min-short"
+                label="Weight"
+                :label-col="combineEditKeyToConfig.get('Weight').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Weight"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+          </a-row>
+          <a-row justify="start">
+            <a-col :span="12"
+              ><a-form-item
+                class="min-short"
+                label="Attack"
+                :label-col="combineEditKeyToConfig.get('Attack').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Attack"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+            <a-col :span="12"
+              ><a-form-item
+                class="min-short"
+                label="MagicAttack"
+                :label-col="
+                  combineEditKeyToConfig.get('MagicAttack').labelColStyle
+                "
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.MagicAttack"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+          </a-row>
+
+          <a-form-item
+            class="min-short"
+            label="Defense"
+            :label-col="combineEditKeyToConfig.get('Defense').labelColStyle"
+          >
+            <a-input-number
+              v-model:value="combineEditItem.Defense"
+              placeholder=">= 0"
+              :allowClear="true"
+              :min="0"
+            />
+          </a-form-item>
+
+          <a-row justify="start">
+            <a-col :span="12"
+              ><a-form-item
+                class="min-short"
+                label="Range"
+                :label-col="combineEditKeyToConfig.get('Range').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Range"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+            <a-col :span="12"
+              ><a-form-item
+                class="min-short"
+                label="Slots"
+                :label-col="combineEditKeyToConfig.get('Slots').labelColStyle"
+              >
+                <a-input-number
+                  v-model:value="combineEditItem.Slots"
+                  placeholder=">= 0"
+                  :allowClear="true"
+                  :min="0"
+                /> </a-form-item
+            ></a-col>
+          </a-row>
+
+          <a-form-item
+            label="Jobs"
+            :label-col="combineEditKeyToConfig.get('Jobs').labelColStyle"
+          >
+            <span v-if="combineEditItem.Jobs_Comment === notEqualString">{{
+              combineEditItem.Jobs_Comment
+            }}</span>
+            <span
+              v-else-if="
+                !combineEditItem.Jobs || combineEditItem.Jobs.length === 0
+              "
+              >全职业 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Jobs"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Jobs')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Jobs')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="Classes"
+            :label-col="combineEditKeyToConfig.get('Classes').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.Classes || combineEditItem.Classes.length === 0
+              "
+              >全阶级 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Classes"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Classes')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Classes')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="Gender"
+            :label-col="combineEditKeyToConfig.get('Gender').labelColStyle"
+          >
+            <a-select
+              v-model:value="combineEditItem.Gender"
+              show-search
+              allowClear
+              placeholder="Select gender"
+              :options="combineEditItem['FormSetting']['Gender']"
+              :filter-option="filterOption"
+              style="width: 150px"
+            ></a-select>
+          </a-form-item>
+          <a-form-item
+            label="Locations"
+            :label-col="combineEditKeyToConfig.get('Locations').labelColStyle"
+          >
+            <span v-if="combineEditItem.Locations_Comment === notEqualString">{{
+              combineEditItem.Locations_Comment
+            }}</span>
+            <span
+              v-else-if="
+                !combineEditItem.Locations ||
+                combineEditItem.Locations.length === 0
+              "
+              >未设定位置 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Locations"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Locations')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Locations')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item label="EquipLevel">
+            <a-input-group compact>
+              <a-input
+                v-model:value="combineEditItem.EquipLevelMin"
+                style="width: 120px; text-align: center"
+                placeholder="EquipLevelMin"
+              />
+              <a-input
+                v-model:value="tval"
+                style="
+                  width: 30px;
+                  border-left: 0;
+                  pointer-events: none;
+                  background-color: #fff;
+                "
+                placeholder="~"
+                disabled
+              />
+              <a-input
+                v-model:value="combineEditItem.EquipLevelMax"
+                style="width: 120px; text-align: center; border-left: 0"
+                placeholder="EquipLevelMax"
+              />
+            </a-input-group>
+          </a-form-item>
+          <a-form-item
+            label="Refineable"
+            :label-col="combineEditKeyToConfig.get('Refineable').labelColStyle"
+          >
+            <a-switch v-model:checked="combineEditItem.Refineable">
+              <template #checkedChildren><check-outlined /></template>
+              <template #unCheckedChildren><close-outlined /></template>
+            </a-switch>
+          </a-form-item>
+          <a-form-item
+            class="min-short"
+            label="View"
+            :label-col="combineEditKeyToConfig.get('View').labelColStyle"
+          >
+            <a-input
+              v-model:value="combineEditItem.View"
+              placeholder=">= 0"
+              :allowClear="true"
+            />
+          </a-form-item>
+          <a-form-item
+            label="Flags"
+            :label-col="combineEditKeyToConfig.get('Flags').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.Flags || combineEditItem.Flags.length === 0
+              "
+              >无约束 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Flags"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Flags')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Flags')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="Delay"
+            :label-col="combineEditKeyToConfig.get('Delay').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.Delay || combineEditItem.Delay.length === 0
+              "
+              >无使用延迟 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Delay"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Delay')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Delay')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="Stack"
+            :label-col="combineEditKeyToConfig.get('Stack').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.Stack || combineEditItem.Stack.length === 0
+              "
+              >不限制堆叠 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Stack"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Stack')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Stack')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="NoUse"
+            :label-col="combineEditKeyToConfig.get('NoUse').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.NoUse || combineEditItem.NoUse.length === 0
+              "
+              >不限制使用 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.NoUse"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'NoUse')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'NoUse')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <a-form-item
+            label="Trade"
+            :label-col="combineEditKeyToConfig.get('Trade').labelColStyle"
+          >
+            <span
+              v-if="
+                !combineEditItem.Trade || combineEditItem.Trade.length === 0
+              "
+              >不限制物品移动 或
+            </span>
+            <a-tag
+              v-else
+              closable
+              v-for="tag in combineEditItem.Trade"
+              :key="tag"
+              @close="tagClose(tag, combineEditItem, 'Trade')"
+            >
+              {{ tag }}
+            </a-tag>
+            <a-button
+              type="dashed"
+              shape="circle"
+              size="small"
+              style="margin-left: +4px"
+              @click="showRefModal(combineEditItem, 'Trade')"
+            >
+              <template #icon><PlusOutlined /></template>
+            </a-button>
+          </a-form-item>
+          <template #extra
+            ><setting-outlined @click="handleExpandClick"
+          /></template>
+        </a-collapse-panel>
+        <a-collapse-panel key="2" header="Script">
+          <a-form-item
+            label="Script"
+            :label-col="combineEditKeyToConfig.get('Script').labelColStyle"
+          >
+            <a-textarea
+              v-model:value="combineEditItem.Script"
+              :auto-size="{ minRows: 10 }"
+              style="white-space: pre-wrap"
+            />
+          </a-form-item>
+          <template #extra
+            ><setting-outlined @click="handleExpandClick"
+          /></template>
+        </a-collapse-panel>
+        <a-collapse-panel key="3" header="EquipScript">
+          <a-form-item
+            label="EquipScript"
+            :label-col="combineEditKeyToConfig.get('EquipScript').labelColStyle"
+          >
+            <a-textarea
+              v-model:value="combineEditItem.EquipScript"
+              :auto-size="{ minRows: 10 }"
+              style="white-space: pre-wrap"
+            />
+          </a-form-item>
+          <template #extra
+            ><setting-outlined @click="handleExpandClick"
+          /></template>
+        </a-collapse-panel>
+        <a-collapse-panel key="4" header="UnEquipScript">
+          <a-form-item
+            label="UnEquipScript"
+            :label-col="
+              combineEditKeyToConfig.get('UnEquipScript').labelColStyle
+            "
+          >
+            <a-textarea
+              v-model:value="combineEditItem.UnEquipScript"
+              :auto-size="{ minRows: 10 }"
+              style="white-space: pre-wrap"
+            />
+          </a-form-item>
+          <template #extra
+            ><setting-outlined @click="handleExpandClick"
+          /></template>
+        </a-collapse-panel>
+      </a-collapse>
+    </a-form>
+  </a-modal>
 </template>
 <script>
 import {
@@ -1002,6 +2171,7 @@ import {
   PlusSquareTwoTone,
   CheckOutlined,
   CloseOutlined,
+  BarsOutlined,
   SearchOutlined,
   PlusCircleTwoTone,
 } from "@ant-design/icons-vue"
@@ -1014,15 +2184,18 @@ import {
   watchEffect,
   computed,
   nextTick,
+  unref,
 } from "vue"
-import { message, Upload } from "ant-design-vue"
+import { message, Upload, Table, notification } from "ant-design-vue"
 import { getFileType } from "@/utils"
 import { readYamlSync, saveYamlSync, parseDbYaml_ItemDb } from "@/utils/yaml"
 import { useDraggable } from "@vueuse/core"
 import _ from "lodash"
+import pingyin from "js-pinyin"
 const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
+pingyin.setOptions({ checkPolyphone: false, charCase: 1 })
 
 const defaultKeys = [
   "Id",
@@ -1066,10 +2239,18 @@ export default defineComponent({
     PlusSquareTwoTone,
     CheckOutlined,
     CloseOutlined,
+    BarsOutlined,
     SearchOutlined,
     PlusCircleTwoTone,
   },
   setup() {
+    const fileEncoding = ref("AUTO")
+    const fileEncodingOptions = [
+      { value: "AUTO", label: "自动检测(默认)" },
+      { value: "GBK", label: "GBK(推荐)" },
+      { value: "UTF-8", label: "UTF-8" },
+      { value: "Big5", label: "Big5" },
+    ]
     const spinning = ref(false)
     const spinningTip = ref("正在加载中,请稍等...")
     let settingPath = path.resolve(__dirname, `./config/item_db_settings.json`)
@@ -1077,6 +2258,266 @@ export default defineComponent({
       JSON.parse(fs.readFileSync(settingPath).toString())
     )
     const _locale = ref("zh-CN")
+    const defaultKeyToConfig = reactive(new Map())
+    const showKeyToConfig = reactive(new Map())
+    const combineEditKeyToConfig = reactive(new Map())
+    const baseConfigCopy = (map) => {
+      map.set("Id", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("AegisName", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Name", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Type", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("SubType", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Buy", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Sell", {
+        labelColStyle: {
+          class: "item-form",
+          style: { width: "60px" },
+        },
+      })
+      map.set("Weight", {
+        labelColStyle: {
+          class: "item-form",
+          style: { width: "61px" },
+        },
+      })
+      map.set("Attack", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("MagicAttack", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Defense", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Range", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Slots", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Jobs", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Classes", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Gender", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Locations", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("WeaponLevel", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("EquipLevel", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("EquipLevelMin", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("EquipLevelMax", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Refineable", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("View", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("AliasName", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Flags", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Delay", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Stack", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("NoUse", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Trade", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Script", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("EquipScript", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("UnEquipScript", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+    }
+    baseConfigCopy(defaultKeyToConfig)
+    baseConfigCopy(showKeyToConfig)
+    baseConfigCopy(combineEditKeyToConfig)
 
     const defaultAttribute = reactive({
       Id: 0,
@@ -1245,8 +2686,13 @@ export default defineComponent({
         }
       }
     }
+    const setViewTabKeyToConfig = (targetItem) => {
+      const KeyToConfig = reactive(toRaw(defaultKeyToConfig))
+      targetItem.KeyToConfig = KeyToConfig
+    }
 
     setViewTabFormSetting(defaultViewTabContent, defaultViewTabContent)
+    //setViewTabKeyToConfig(defaultViewTabContent)
 
     const itemDatas = reactive([])
 
@@ -1255,7 +2701,44 @@ export default defineComponent({
     const viewTabMode = ref("top")
     const activeViewTabKey = ref(defaultViewTabContent.Key)
     const viewTabChange = (val) => {
-      //console.log(val)
+      let item = viewTabContent.find((it) => it.Key === val)
+      if (!item) return
+      for (let key of defaultKeys) {
+        let typeInfo = typeof item[key]
+        let diff = false
+        if (
+          val !== "default" &&
+          item.SourceData &&
+          Object.keys(item.SourceData).length
+        ) {
+          switch (typeInfo) {
+            case "object":
+              diff =
+                JSON.stringify(item[key]) !==
+                JSON.stringify(item.SourceData[key])
+              break
+            default:
+              diff =
+                item.SourceData && item.SourceData[key] === undefined
+                  ? !(item[key] === "" || item[key] === undefined)
+                  : item[key] !== item.SourceData[key]
+              break
+          }
+        }
+
+        if (diff) {
+          //console.log(`Key:${key}内容与原来的不同`)
+          if (showKeyToConfig.has(key)) {
+            showKeyToConfig.get(key).labelColStyle.style.color =
+              "rgba(228, 0, 255, 0.85)"
+          }
+        } else {
+          if (showKeyToConfig.has(key)) {
+            showKeyToConfig.get(key).labelColStyle.style.color =
+              "rgba(0, 0, 0, 0.85)"
+          }
+        }
+      }
     }
     const viewTabRemove = (targetKey) => {
       let lastIndex = 0
@@ -1305,15 +2788,13 @@ export default defineComponent({
         title: "Id",
         width: 80,
         dataIndex: "Id",
-        key: "Id",
         fixed: "left",
-        sortOrder: true,
+        sorter: (a, b) => a.Id - b.Id,
       },
       {
         title: "Info",
         width: 180,
         dataIndex: "Name",
-        key: "Name",
         fixed: "left",
         resizable: true,
         customRender: ({ text, record, index, column }) => {
@@ -1330,7 +2811,6 @@ export default defineComponent({
       {
         title: "Type",
         dataIndex: "Type",
-        key: "Type",
         width: 80,
       },
       {
@@ -1338,8 +2818,175 @@ export default defineComponent({
         key: "operation",
         fixed: "right",
         width: 60,
+        func: "edit",
+        text: "编辑",
+      },
+      {
+        title: "操作",
+        key: "operation",
+        fixed: "right",
+        width: 60,
+        func: "refer",
+        text: "参照",
       },
     ]
+
+    const selectedRowKeys = ref([])
+    const onSelectChange = (changableRowKeys) => {
+      selectedRowKeys.value = changableRowKeys
+    }
+    const rowSelection = computed(() => {
+      return {
+        selectedRowKeys: unref(selectedRowKeys),
+        onChange: onSelectChange,
+        hideDefaultSelections: true,
+        selections: [
+          Table.SELECTION_ALL,
+          Table.SELECTION_INVERT,
+          Table.SELECTION_NONE,
+        ],
+      }
+    })
+    const hasSelected = computed(() => selectedRowKeys.value.length > 1)
+
+    const searchColumns = [
+      {
+        title: "Id",
+        width: 80,
+        dataIndex: "Id",
+        fixed: "left",
+        sorter: (a, b) => a.Id - b.Id,
+      },
+      {
+        title: "Info",
+        width: 180,
+        dataIndex: "Name",
+        fixed: "left",
+        resizable: true,
+        customRender: ({ text, record, index, column }) => {
+          let type = record.Type ? record.Type.toLowerCase() : record.Type
+          switch (type) {
+            case "weapon":
+            case "armor":
+              text += `[${record.Slots >= 0 ? record.Slots : 0}]`
+              break
+          }
+          return text
+        },
+      },
+      {
+        title: "Source",
+        dataIndex: "PathName",
+        width: 80,
+      },
+      {
+        title: "操作",
+        key: "operation",
+        fixed: "right",
+        width: 60,
+        func: "edit",
+        text: "编辑",
+      },
+      {
+        title: "操作",
+        key: "operation",
+        fixed: "right",
+        width: 60,
+        func: "refer",
+        text: "参照",
+      },
+    ]
+    const searchSelectedRowKeys = ref([])
+    const onSearchSelectChange = (changableRowKeys) => {
+      searchSelectedRowKeys.value = changableRowKeys
+    }
+    const searchRowSelection = computed(() => {
+      return {
+        selectedRowKeys: unref(searchSelectedRowKeys),
+        onChange: onSearchSelectChange,
+        hideDefaultSelections: true,
+        selections: [
+          Table.SELECTION_ALL,
+          Table.SELECTION_INVERT,
+          Table.SELECTION_NONE,
+        ],
+      }
+    })
+    const searchHasSelected = computed(
+      () => searchSelectedRowKeys.value.length > 1
+    )
+    const notEqualString = "(不一致)"
+    const combineEditTargetItems = []
+    const combineEdit = (keys) => {
+      combineEditTargetItems.splice(0, combineEditTargetItems.length)
+      for (let key of keys) {
+        let _arr = key.split("|")
+        if (_arr.length !== 3) continue
+        let Id = Number(_arr[1])
+        let Path = _arr[0]
+        let DP = Number(_arr[2])
+        let index = _.findIndex(
+          viewTabContent,
+          (item) => item.Path === Path && item.Id === Id
+        )
+        if (index > -1) {
+          combineEditTargetItems.push(viewTabContent[index])
+        } else {
+          for (let itemData of itemDatas) {
+            if (Path != itemData.path) continue
+            let dp = 0
+            let index = _.findIndex(itemData.data, (o) => {
+              if (o.Id === Id) {
+                if (DP === dp) {
+                  return true
+                } else {
+                  dp++
+                  return false
+                }
+              }
+            })
+            if (index > -1) {
+              const item = Object.assign({}, defaultViewTabContent)
+              copyFromRecord(item, itemData.data[index])
+              item.Path = Path
+              combineEditTargetItems.push(item)
+              break
+            }
+          }
+        }
+      }
+      if (combineEditTargetItems.length < 2) return
+      combineEditModalVisible.value = true
+      for (let key of defaultKeys) {
+        if (key === "Id") {
+          combineEditItem[key] = "(拒绝修改)"
+        } else {
+          let eo = {}
+          eo[key] = combineEditTargetItems[0][key]
+          let isEqual = _.every(combineEditTargetItems, eo)
+          if (isEqual) {
+            combineEditItem[key] = combineEditTargetItems[0][key]
+          } else {
+            switch (settings[key]["type"]) {
+              case "option":
+                if (settings[key]["prop"] === "multiple") {
+                  combineEditItem[`${key}_Comment`] = notEqualString
+                  combineEditItem.SourceData[`${key}_Comment`] =
+                    combineEditItem[`${key}_Comment`]
+                } else {
+                  combineEditItem[key] = notEqualString
+                }
+                break
+              default:
+                combineEditItem[key] = notEqualString
+                break
+            }
+          }
+        }
+        combineEditItem.SourceData[key] = combineEditItem[key]
+      }
+      checkCombinEditDiff(combineEditItem)
+    }
 
     const activeRightColKey = ref("1")
 
@@ -1353,7 +3000,7 @@ export default defineComponent({
       spinning.value = true
       spinningTip.value = "正在加载中,请稍等..."
       setTimeout(() => {
-        const data = readYamlSync(file.path)
+        const data = readYamlSync(file.path, toRaw(fileEncoding.value))
         if (!data) {
           message.error(`${file.name} 数据缺失`)
           spinning.value = false
@@ -1373,14 +3020,18 @@ export default defineComponent({
         }
         let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
         try {
-          parseDbYaml_ItemDb(prefix, file.path, itemDatas)
+          parseDbYaml_ItemDb(
+            prefix,
+            file.path,
+            itemDatas,
+            toRaw(fileEncoding.value)
+          )
         } catch (error) {
           message.error(
             `加载文件Prefix:${prefix},Path:${file.path}时,遇到预期外的错误${error},请上报给作者`,
             30
           )
         }
-
         activeRightTabKey.value = itemDatas.length ? itemDatas[0].path : ""
         spinning.value = false
       }, 100)
@@ -1410,10 +3061,34 @@ export default defineComponent({
       createNewItem["DefaultTab"] = false
       itemModalVisible.value = true
     }
+    const onAddRefer = (record) => {
+      if (
+        _.findIndex(referList, {
+          Path: activeRightTabKey.value,
+          Id: record.Id,
+        }) === -1
+      ) {
+        let key = activeRightTabKey.value + record.Id
+        const item = Object.assign({}, defaultViewTabContent)
+        const sourceData = Object.assign({}, defaultAttribute)
+        copyFromRecord(item, record)
+        copyFromRecord(sourceData, record)
+        item.Path = activeRightTabKey
+        item.Key = key
+        item.SourceData = sourceData
+        item.FormSetting = {}
+        item.FormReset = false
+        item.Watches = []
+        referList.unshift(toRaw(item))
+      }
+    }
 
     const handleItemRefFinish = () => {
       itemModalVisible.value = false
-      createNewItem["Key"] = createNewItem["Path"] + createNewItem["Id"]
+      let Id = createNewItem["Id"]
+      let Path = createNewItem["Path"]
+      //TODO 查找是否有同样Id或同样AegisName的
+      createNewItem["Key"] = Path + Id
       const record = itemToRecord(createNewItem)
       const key = createNewItem["Key"]
       viewTabRemove(key)
@@ -1422,61 +3097,142 @@ export default defineComponent({
       record.NewCreate = false
       record.DefaultTab = false
       record.Key = key
+      updateOrSaveItem(createNewItem, createNewItem.Path, true)
+      let newSource = {}
+      Object.assign(newSource, defaultAttribute)
+      Object.assign(newSource, record)
+      let keys = Object.keys(newSource)
+      for (let key of keys) {
+        if (!defaultKeys.includes(key)) {
+          delete newSource[key]
+        }
+      }
+      record.SourceData = newSource
+      onJoinViewTab(record)
+      message.info(
+        `成功追加新道具 ID:${record.Id} Name:${record.Name} 位于文件:${record.Path}末尾`
+      )
+      Object.assign(createNewItem, toRaw(defaultViewTabContent))
+      return
+    }
+
+    const updateOrSaveItem = (item, path, isNewCreate = false) => {
       for (let itemData of itemDatas) {
         if (
           !(
-            itemData.path === createNewItem.Path &&
+            itemData.path === path &&
             itemData.data &&
             Array.isArray(itemData.data)
           )
         )
           continue
-        let item = {}
-        for (let key of defaultKeys) {
-          item[key] = record[key]
-          if (item[key] === undefined || item[key] === 0) {
-            delete item[key]
-          }
-          if (createNewItem["NewCreate"]) {
-            if (item[key] === "") {
-              delete item[key]
+        if (!isNewCreate) {
+          for (let i = itemData.data.length - 1; i >= 0; i--) {
+            let data = itemData.data[i]
+            if (data.Id !== item.Id) continue
+            for (let key of defaultKeys) {
+              if (
+                item[key] === undefined ||
+                item[key] === 0 ||
+                (!Array.isArray(item[key]) &&
+                  typeof item[key] === "object" &&
+                  Object.keys(item[key]).length === 0)
+              ) {
+                delete data[key]
+              } else {
+                data[key] = item[key]
+              }
             }
-            if (Array.isArray(item[key]) && item[key].length === 0) {
-              delete item[key]
+            let newData = {}
+            for (let key of defaultKeys) {
+              if (data[key]) {
+                newData[key] = data[key]
+              }
+              if (settings[key]) {
+                switch (settings[key]["type"]) {
+                  case "text-string":
+                    if (
+                      newData[key] &&
+                      typeof newData[key] === "string" &&
+                      newData[key] !== "" &&
+                      !newData[key].endsWith("\n")
+                    ) {
+                      newData[key] += "\n"
+                    }
+                    break
+                }
+              }
+            }
+            itemData.data[i] = newData
+            //只会保存到最后一个找到的上面
+            break
+          }
+        } else {
+          let newData = {}
+          for (let key of defaultKeys) {
+            newData[key] = item[key]
+            if (
+              newData[key] === undefined ||
+              newData[key] === 0 ||
+              newData[key] === false
+            ) {
+              delete newData[key]
+            }
+            if (item["NewCreate"]) {
+              if (newData[key] === "") {
+                delete newData[key]
+              }
+              if (Array.isArray(newData[key]) && newData[key].length === 0) {
+                delete newData[key]
+              }
+            }
+            if (settings[key]) {
+              switch (settings[key]["type"]) {
+                case "text-string":
+                  if (
+                    newData[key] &&
+                    typeof newData[key] === "string" &&
+                    newData[key] !== "" &&
+                    !newData[key].endsWith("\n")
+                  ) {
+                    newData[key] += "\n"
+                  }
+                  break
+              }
             }
           }
+          itemData.data.push(newData)
         }
-        itemData.data.push(item)
+
         let YAMLOBJECT = {
           Header: itemData.header,
           Body: itemData.data,
           Footer: itemData.footer,
         }
-        saveYamlSync(createNewItem.Path, YAMLOBJECT)
-        let newSource = {}
-        Object.assign(newSource, defaultAttribute)
-        Object.assign(newSource, record)
-        let keys = Object.keys(newSource)
-        for (let key of keys) {
-          if (!defaultKeys.includes(key)) {
-            delete newSource[key]
+        saveYamlSync(path, YAMLOBJECT, itemData.encoding)
+        refreshHistoryItem(item, path)
+      }
+    }
+    const refreshHistoryItem = (item, path) => {
+      if (!searchHistory || searchHistory.length === 0) return
+      for (let history of searchHistory) {
+        if (history.count === 0 || history.results.length === 0) continue
+        let duplicateCheck = new Map()
+        for (let result of history.results) {
+          if (path !== result.FullPath) continue
+          if (item.Id !== result.Id) continue
+          let checkDp = 0
+          if (duplicateCheck.has(result.Id)) {
+            checkDp = duplicateCheck.get(result.Id) + 1
+          } else {
+            duplicateCheck.set(result.Id, 0)
+          }
+          if (result.DP !== undefined && checkDp !== result.DP) continue
+          for (let key of defaultKeys) {
+            result[key] = item[key]
           }
         }
-        record.SourceData = newSource
-        onJoinViewTab(record)
-        message.info(
-          `成功追加新道具 ID:${record.Id} Name:${record.Name} 位于文件:${record.Path}末尾`
-        )
-        Object.assign(createNewItem, toRaw(defaultViewTabContent))
-        return
       }
-      message.warn(`追加新道具失败 ID:${record.Id} 目标:${record.Path}`)
-      Object.assign(createNewItem, toRaw(defaultViewTabContent))
-    }
-
-    const onSubmit = (record) => {
-      let path = record.Path
-      let item = itemToRecord(record)
       for (let itemData of itemDatas) {
         if (
           !(
@@ -1507,29 +3263,41 @@ export default defineComponent({
             if (data[key]) {
               newData[key] = data[key]
             }
+            if (settings[key]) {
+              switch (settings[key]["type"]) {
+                case "text-string":
+                  if (
+                    newData[key] &&
+                    typeof newData[key] === "string" &&
+                    newData[key] !== "" &&
+                    !newData[key].endsWith("\n")
+                  ) {
+                    newData[key] += "\n"
+                  }
+                  break
+              }
+            }
           }
           itemData.data[i] = newData
           //只会保存到最后一个找到的上面
           break
         }
-
-        let YAMLOBJECT = {
-          Header: itemData.header,
-          Body: itemData.data,
-          Footer: itemData.footer,
-        }
-        saveYamlSync(path, YAMLOBJECT)
-        let newSource = {}
-        Object.assign(newSource, defaultAttribute)
-        Object.assign(newSource, record)
-        let keys = Object.keys(newSource)
-        for (let key of keys) {
-          if (!defaultKeys.includes(key)) {
-            delete newSource[key]
-          }
-        }
-        record.SourceData = newSource
       }
+    }
+    const onSubmit = (item) => {
+      let path = item.Path
+      let record = itemToRecord(item)
+      updateOrSaveItem(record, path)
+      let newSource = {}
+      Object.assign(newSource, defaultAttribute)
+      Object.assign(newSource, item)
+      let keys = Object.keys(newSource)
+      for (let key of keys) {
+        if (!defaultKeys.includes(key)) {
+          delete newSource[key]
+        }
+      }
+      item.SourceData = newSource
     }
 
     const onReset = (item) => {
@@ -1576,237 +3344,6 @@ export default defineComponent({
         width: "100px",
       },
     })
-    const IdLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const AegisNameLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const NameLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const TypeLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const SubTypeLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const BuyLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const SellLabelColStyle = reactive({
-      class: "item-form",
-      style: { width: "60px" },
-    })
-    const WeightLabelColStyle = reactive({
-      class: "item-form",
-      style: { width: "61px" },
-    })
-    const AttackLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const MagicAttackLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const DefenseLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const RangeLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const SlotsLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const JobsLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const ClassesLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const GenderLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const LocationsLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const WeaponLevelLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const EquipLevelLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const EquipLevelMinLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const EquipLevelMaxLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const RefineableLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const ViewLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const AliasNameLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const FlagsLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const DelayLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const StackLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const NoUseLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const TradeLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const ScriptLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const EquipScriptLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const UnEquipScriptLabelColStyle = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
-    const KeyToConfig = reactive(new Map())
-    KeyToConfig.set("Id", { labelColStyle: IdLabelColStyle })
-    KeyToConfig.set("AegisName", { labelColStyle: AegisNameLabelColStyle })
-    KeyToConfig.set("Name", { labelColStyle: NameLabelColStyle })
-    KeyToConfig.set("Type", { labelColStyle: TypeLabelColStyle })
-    KeyToConfig.set("SubType", { labelColStyle: SubTypeLabelColStyle })
-    KeyToConfig.set("Buy", { labelColStyle: BuyLabelColStyle })
-    KeyToConfig.set("Sell", { labelColStyle: SellLabelColStyle })
-    KeyToConfig.set("Weight", { labelColStyle: WeightLabelColStyle })
-    KeyToConfig.set("Attack", { labelColStyle: AttackLabelColStyle })
-    KeyToConfig.set("MagicAttack", { labelColStyle: MagicAttackLabelColStyle })
-    KeyToConfig.set("Defense", { labelColStyle: DefenseLabelColStyle })
-    KeyToConfig.set("Range", { labelColStyle: RangeLabelColStyle })
-    KeyToConfig.set("Slots", { labelColStyle: SlotsLabelColStyle })
-    KeyToConfig.set("Jobs", { labelColStyle: JobsLabelColStyle })
-    KeyToConfig.set("Classes", { labelColStyle: ClassesLabelColStyle })
-    KeyToConfig.set("Gender", { labelColStyle: GenderLabelColStyle })
-    KeyToConfig.set("Locations", { labelColStyle: LocationsLabelColStyle })
-    KeyToConfig.set("WeaponLevel", {
-      labelColStyle: WeaponLevelLabelColStyle,
-    })
-    KeyToConfig.set("EquipLevel", {
-      labelColStyle: EquipLevelLabelColStyle,
-    })
-    KeyToConfig.set("EquipLevelMin", {
-      labelColStyle: EquipLevelMinLabelColStyle,
-    })
-    KeyToConfig.set("EquipLevelMax", {
-      labelColStyle: EquipLevelMaxLabelColStyle,
-    })
-    KeyToConfig.set("Refineable", { labelColStyle: RefineableLabelColStyle })
-    KeyToConfig.set("View", { labelColStyle: ViewLabelColStyle })
-    KeyToConfig.set("AliasName", { labelColStyle: AliasNameLabelColStyle })
-    KeyToConfig.set("Flags", { labelColStyle: FlagsLabelColStyle })
-    KeyToConfig.set("Delay", { labelColStyle: DelayLabelColStyle })
-    KeyToConfig.set("Stack", { labelColStyle: StackLabelColStyle })
-    KeyToConfig.set("NoUse", { labelColStyle: NoUseLabelColStyle })
-    KeyToConfig.set("Trade", { labelColStyle: TradeLabelColStyle })
-    KeyToConfig.set("Script", { labelColStyle: ScriptLabelColStyle })
-    KeyToConfig.set("EquipScript", { labelColStyle: EquipScriptLabelColStyle })
-    KeyToConfig.set("UnEquipScript", {
-      labelColStyle: UnEquipScriptLabelColStyle,
-    })
 
     const searchValue = ref()
     const lastSearched = reactive([])
@@ -1834,6 +3371,7 @@ export default defineComponent({
         Id: undefined,
         Name: "",
         PathName: "",
+        FullPath: "",
         DP: 0,
       }
       for (let item of itemDatas) {
@@ -1848,10 +3386,21 @@ export default defineComponent({
               }
             } else {
               try {
-                let AegisName = "" + t_data.AegisName
-                let Name = "" + t_data.Name
-                if (AegisName.indexOf(val) > -1 || Name.indexOf(val) > -1) {
-                  found = true
+                if (val && typeof val === "string") {
+                  let AegisName = "" + t_data.AegisName
+                  let Name = "" + t_data.Name
+                  let _val = val.toLowerCase()
+                  if (AegisName.indexOf(val) > -1 || Name.indexOf(val) > -1) {
+                    found = true
+                  } else {
+                    //当启用首字母拼音时
+                    let full_p = pingyin.getFullChars(Name)
+                    let firts_p = pingyin.getCamelChars(Name)
+                    if (full_p.toLowerCase() !== Name.toLowerCase()) {
+                      found =
+                        full_p.indexOf(_val) > -1 || firts_p.indexOf(_val) > -1
+                    }
+                  }
                 }
               } catch (error) {
                 message.error(`查询时出现错误于ID:${t_data.Id}`)
@@ -1859,12 +3408,15 @@ export default defineComponent({
             }
             if (!found) continue
             let obj = Object.assign({}, defaultObj)
-            obj.Id = t_data.Id
-            obj.Name = t_data.Name
+            for (let key of defaultKeys) {
+              obj[key] = t_data[key]
+            }
             obj.PathName = item.name
+            obj.FullPath = item.path
             if (duplicateCheck.has(obj.Id)) {
               obj.DP = duplicateCheck.get(obj.Id) + 1
             }
+            obj.key = `${item.path}|${obj.Id}|${obj.DP}`
             duplicateCheck.set(obj.Id, obj.DP)
             searchResult.count += 1
             searchResult.results.push(obj)
@@ -1872,7 +3424,7 @@ export default defineComponent({
         }
       }
       searchHistory.unshift(searchResult)
-      if (searchHistory.length >= 6) {
+      if (searchHistory.length >= 10) {
         searchHistory.pop()
       }
       message.success(`本次查找已找到${searchResult.count}个结果`)
@@ -1885,11 +3437,11 @@ export default defineComponent({
     }
 
     const searchResultToRecord = (searchResult) => {
-      const { Id, Name, PathName } = searchResult
+      const { Id, FullPath } = searchResult
       if (itemDatas.length === 0) return
       let record = {}
       for (let item of itemDatas) {
-        if (PathName != item.name) continue
+        if (FullPath !== item.path) continue
         let dp = 0
         let index = _.findIndex(item.data, (o) => {
           if (o.Id === Id) {
@@ -1916,13 +3468,15 @@ export default defineComponent({
           let prop = record[key]
           if (Array.isArray(prop)) {
             target[key] = []
-          } else if (typeof prop === "object" && Object.keys(prop).length > 0) {
+          } else if (typeof prop === "object") {
             target[key] = []
-            for (let k2 in prop) {
-              if (prop[k2] === true) {
-                target[key].push(k2)
-              } else if (Number.isInteger(prop[k2])) {
-                target[key].push(`${k2}:${prop[k2]}`)
+            if (Object.keys(prop).length) {
+              for (let k2 in prop) {
+                if (prop[k2] === true) {
+                  target[key].push(k2)
+                } else if (Number.isInteger(prop[k2])) {
+                  target[key].push(`${k2}:${prop[k2]}`)
+                }
               }
             }
           } else {
@@ -2013,13 +3567,13 @@ export default defineComponent({
           }
           if (diff) {
             //console.log(`Key:${key}内容与原来的不同`)
-            if (KeyToConfig.has(key)) {
-              KeyToConfig.get(key).labelColStyle.style.color =
+            if (showKeyToConfig.has(key)) {
+              showKeyToConfig.get(key).labelColStyle.style.color =
                 "rgba(228, 0, 255, 0.85)"
             }
           } else {
-            if (KeyToConfig.has(key)) {
-              KeyToConfig.get(key).labelColStyle.style.color =
+            if (showKeyToConfig.has(key)) {
+              showKeyToConfig.get(key).labelColStyle.style.color =
                 "rgba(0, 0, 0, 0.85)"
             }
           }
@@ -2143,27 +3697,27 @@ export default defineComponent({
     const { x, y, isDragging } = useDraggable(modalTitleRef)
 
     const handleTagRefOk = (e) => {
-      let index = _.findIndex(viewTabContent, { Key: activeViewTabKey.value })
-      if (index > -1) {
-        let item = viewTabContent[index]
-        let keys = toRaw(selectedTagItems.value)
-        let _arr = ref([])
-        for (let key of keys) {
-          let index = _.findIndex(
-            tagModalRefAddon,
-            (o) => key.indexOf(o.key) > -1
-          )
-          if (index > -1) {
-            let _addon = tagModalRefAddon[index]
-            let realKey = _addon.key
-            let val = _addon.val
-            _arr.value.push(`${realKey}:${val}`)
-          } else {
-            _arr.value.push(key)
-          }
+      let item = tagModalRef.value.Item
+      let keys = toRaw(selectedTagItems.value)
+      let _arr = ref([])
+      for (let key of keys) {
+        let index = _.findIndex(
+          tagModalRefAddon,
+          (o) => key.indexOf(o.key) > -1
+        )
+        if (index > -1) {
+          let _addon = tagModalRefAddon[index]
+          let realKey = _addon.key
+          let val = _addon.val
+          _arr.value.push(`${realKey}:${val}`)
+        } else {
+          _arr.value.push(key)
         }
-        item[tagModalRef.value.Key] = _arr
+        if (combineEditModalVisible.value) {
+          delete item[`${tagModalRef.value.Key}_Comment`]
+        }
       }
+      item[tagModalRef.value.Key] = _arr
       tagModalVisible.value = false
     }
 
@@ -2367,6 +3921,7 @@ export default defineComponent({
         Id: undefined,
         Name: "",
         PathName: "",
+        FullPath: "",
         DP: 0,
       }
 
@@ -2401,10 +3956,35 @@ export default defineComponent({
                   break
                 case "string":
                 case "text-string":
-                  flag &=
-                    t_data[key] !== undefined && t_data[key].indexOf(val) > -1
-                      ? 1
-                      : 0
+                  switch (key) {
+                    case "Name":
+                      if (val !== undefined && val !== "") {
+                        let _Name = "" + t_data.Name
+                        let _val = val.toLowerCase()
+                        let founds = []
+                        founds.push(_Name.indexOf(val))
+                        let full_p = pingyin.getFullChars(_Name)
+                        let firts_p = pingyin.getCamelChars(_Name)
+                        if (full_p.toLowerCase() !== _Name.toLowerCase()) {
+                          let _v =
+                            full_p.indexOf(_val) > -1 ||
+                            firts_p.indexOf(_val) > -1
+                              ? 0
+                              : -1
+                          founds.push(_v)
+                        }
+                        flag &= founds.includes(0) ? 1 : 0
+                      }
+                      break
+                    default:
+                      flag &=
+                        t_data[key] !== undefined &&
+                        t_data[key].indexOf(val) > -1
+                          ? 1
+                          : 0
+                      break
+                  }
+
                   break
                 case "option":
                   if (prop === "single") {
@@ -2468,12 +4048,15 @@ export default defineComponent({
             }
             if (!flag) continue
             let obj = Object.assign({}, defaultObj)
-            obj.Id = t_data.Id
-            obj.Name = t_data.Name
+            for (let key of defaultKeys) {
+              obj[key] = t_data[key]
+            }
             obj.PathName = item.name
+            obj.FullPath = item.path
             if (duplicateCheck.has(obj.Id)) {
               obj.DP = duplicateCheck.get(obj.Id) + 1
             }
+            obj.key = `${item.path}|${obj.Id}|${obj.DP}`
             duplicateCheck.set(obj.Id, obj.DP)
             searchResult.count += 1
             searchResult.results.push(obj)
@@ -2492,6 +4075,33 @@ export default defineComponent({
 
     const onDrawClose = () => {
       drawVisible.value = false
+    }
+
+    const referVisible = ref(false)
+    const childrenReferVisible = ref(false)
+    const showReferDrawer = () => {
+      referVisible.value = true
+    }
+    const closeReferDrawer = () => {
+      referVisible.value = false
+    }
+    const formRefRefer = ref()
+    const referItem = reactive(toRaw(defaultAttribute))
+    Object.assign(referItem, defaultViewTabContent)
+    setViewTabFormSetting(referItem, referItem)
+    const referList = reactive([])
+    const onRemoveAllRefer = () => {
+      referList.splice(0, referList.length)
+    }
+    const showReferChildrenDrawer = (item) => {
+      childrenReferVisible.value = true
+      copyFromItem(referItem, item)
+    }
+    const onRemoveThisRefer = (item) => {
+      let index = _.findIndex(referList, { Key: item.Key })
+      if (index > -1) {
+        referList.splice(index, 1)
+      }
     }
 
     const searchItemFormRef = ref()
@@ -2536,45 +4146,135 @@ export default defineComponent({
       attr.val = undefined
     }
 
+    const activeCombineEditColKey = ref(["1"])
+    const combineEditModalRef = ref()
+    const combineEditFormRef = ref()
+    const combineEditItem = reactive(toRaw(defaultAttribute))
+    const checkCombinEditDiff = (value) => {
+      for (let key of defaultKeys) {
+        let typeInfo = typeof value[key]
+        let diff = false
+        switch (typeInfo) {
+          case "object":
+            diff =
+              JSON.stringify(value[key]) !==
+              JSON.stringify(value.SourceData[key])
+            break
+          default:
+            diff =
+              value.SourceData[key] === undefined
+                ? !(value[key] === "" || value[key] === undefined)
+                : value[key] !== value.SourceData[key]
+            break
+        }
+        if (diff) {
+          //console.log(`Key:${key}内容与原来的不同`)
+          if (combineEditKeyToConfig.has(key)) {
+            combineEditKeyToConfig.get(key).labelColStyle.style.color =
+              "rgba(228, 0, 255, 0.85)"
+          }
+        } else {
+          if (combineEditKeyToConfig.has(key)) {
+            combineEditKeyToConfig.get(key).labelColStyle.style.color =
+              "rgba(0, 0, 0, 0.85)"
+          }
+        }
+      }
+    }
+    Object.assign(combineEditItem, defaultViewTabContent)
+    setViewTabFormSetting(combineEditItem, combineEditItem)
+    {
+      watch(combineEditItem, (value) => {
+        checkCombinEditDiff(value)
+      })
+    }
+
+    const combineEditModalVisible = ref(false)
+    const handleCombineEditRefOk = () => {
+      if (!combineEditTargetItems.length || !combineEditItem) return
+      for (let key of defaultKeys) {
+        if (key === "Id" || key === "key") continue
+        switch (settings[key]["type"]) {
+          case "option":
+            if (settings[key]["prop"] === "multiple") {
+              if (combineEditItem[`${key}_Comment`] === notEqualString) continue
+            } else {
+              if (combineEditItem[key] === notEqualString) continue
+            }
+            break
+          default:
+            if (combineEditItem[key] === notEqualString) continue
+            break
+        }
+        combineEditTargetItems.forEach((item) => {
+          item[key] = combineEditItem[key]
+          if (item.SourceData) {
+            item.SourceData[key] = item[key]
+          }
+        })
+      }
+      let results = []
+      combineEditTargetItems.forEach((item) => {
+        let path = item.Path
+        let record = itemToRecord(item)
+        try {
+          updateOrSaveItem(record, path)
+          results.push({
+            Id: item.Id,
+            Name: item.Name,
+            Path: item.Path,
+            Status: 0,
+          })
+        } catch (error) {
+          results.push({
+            Id: item.Id,
+            Name: item.Name,
+            Path: item.Path,
+            Status: 1,
+            Error: error,
+          })
+        }
+      })
+      results.forEach((result) => {
+        let type = result.Status ? "error" : "success"
+        let message = result.Status ? "修改失败" : "成功修改"
+        let duration = result.Status ? 0 : 4
+        let path = result.Path ? result.Path.split("\\").pop() : ""
+        let description = `目标道具Id:${result.Id}\nName:${result.Name}\n位于:${path}`
+        notification[type]({
+          message,
+          description,
+          placement: "topLeft",
+          style: { whiteSpace: "pre-wrap" },
+          duration,
+        })
+      })
+      combineEditModalVisible.value = false
+    }
+    const combineEditModalRefAfterClose = () => {
+      for (let key of defaultKeys) {
+        delete combineEditItem[`${key}_Comment`]
+      }
+      // if (
+      //   combineEditItem &&
+      //   combineEditItem.Watches &&
+      //   combineEditItem.Watches.length
+      // ) {
+      //   combineEditItem.Watches.forEach((_watch) => _watch())
+      // }
+    }
+
     return {
+      fileEncoding,
+      fileEncodingOptions,
       spinning,
       spinningTip,
       settings,
+      defaultKeyToConfig,
+      showKeyToConfig,
+      combineEditKeyToConfig,
       getSettinsOption,
       filterOption,
-      KeyToConfig,
-      IdLabelColStyle,
-      AegisNameLabelColStyle,
-      NameLabelColStyle,
-      TypeLabelColStyle,
-      SubTypeLabelColStyle,
-      BuyLabelColStyle,
-      SellLabelColStyle,
-      WeightLabelColStyle,
-      AttackLabelColStyle,
-      MagicAttackLabelColStyle,
-      DefenseLabelColStyle,
-      RangeLabelColStyle,
-      SlotsLabelColStyle,
-      JobsLabelColStyle,
-      ClassesLabelColStyle,
-      GenderLabelColStyle,
-      LocationsLabelColStyle,
-      WeaponLevelLabelColStyle,
-      EquipLevelLabelColStyle,
-      EquipLevelMinLabelColStyle,
-      EquipLevelMaxLabelColStyle,
-      RefineableLabelColStyle,
-      ViewLabelColStyle,
-      AliasNameLabelColStyle,
-      FlagsLabelColStyle,
-      DelayLabelColStyle,
-      StackLabelColStyle,
-      NoUseLabelColStyle,
-      TradeLabelColStyle,
-      ScriptLabelColStyle,
-      EquipScriptLabelColStyle,
-      UnEquipScriptLabelColStyle,
       diffChangeCount,
       labelCol,
       wrapperCol: {
@@ -2589,6 +4289,14 @@ export default defineComponent({
       activeRightTabKey,
       activeRightSearchColKey,
       columns,
+      selectedRowKeys,
+      rowSelection,
+      hasSelected,
+      searchColumns,
+      searchSelectedRowKeys,
+      searchRowSelection,
+      searchHasSelected,
+      combineEdit,
       handleExpandClick,
       defaultViewTabContent,
       formRef,
@@ -2601,6 +4309,7 @@ export default defineComponent({
       tagClose,
       onCreateByThis,
       onCreate,
+      onAddRefer,
       onSubmit,
       onReset,
       activeRightColKey,
@@ -2638,6 +4347,24 @@ export default defineComponent({
       searchItem,
       handleSearchTagChange,
       onResetSearchVal,
+      referVisible,
+      childrenReferVisible,
+      showReferDrawer,
+      referList,
+      onRemoveAllRefer,
+      closeReferDrawer,
+      showReferChildrenDrawer,
+      onRemoveThisRefer,
+      formRefRefer,
+      referItem,
+      activeCombineEditColKey,
+      combineEditModalRef,
+      combineEditFormRef,
+      combineEditItem,
+      combineEditModalVisible,
+      handleCombineEditRefOk,
+      combineEditModalRefAfterClose,
+      notEqualString,
     }
   },
 })
@@ -2651,7 +4378,9 @@ export default defineComponent({
 .tools {
   height: 100%;
 }
-.item-db-form {
+.item-db-form,
+.item-db-form-refer,
+.item-db-form-combine-edit {
   max-width: 500px;
   .short {
     max-width: 300px;
@@ -2678,5 +4407,10 @@ export default defineComponent({
 <style lang="scss">
 .ant-form-item-label.item-form > label {
   color: inherit !important;
+}
+.item-form > .ant-form-item-label {
+  & > label {
+    color: #fff;
+  }
 }
 </style>

@@ -1,8 +1,9 @@
+import { message } from "ant-design-vue"
+import { begin } from "@/fork"
 import YAML from "yaml"
 import iconv from "iconv-lite"
 import _ from "lodash"
-import { message } from "ant-design-vue"
-import { begin } from "@/fork"
+import chardet from "chardet"
 const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
@@ -10,10 +11,21 @@ const __dirname = path.resolve(path.dirname(""))
 export function readYamlSync(path, encoding = "gbk") {
   try {
     let buffer = fs.readFileSync(path)
-    if (encoding.toLowerCase() == "gbk") {
-      buffer = iconv.decode(buffer, "gbk")
+    if (encoding === "AUTO") {
+      encoding = chardet.detect(buffer)
     }
-
+    switch (encoding) {
+      case "GB18030":
+      case "GBK":
+        buffer = iconv.decode(buffer, "GBK")
+        break
+      case "Big5":
+        buffer = iconv.decode(buffer, "Big5")
+        break
+      default:
+      case "UTF-8":
+        break
+    }
     let data = YAML.parse(buffer.toString())
     return data
   } catch (error) {
@@ -23,7 +35,8 @@ export function readYamlSync(path, encoding = "gbk") {
 
 export function saveYamlSync(path, object, encoding = "gbk") {
   let yamlString = YAML.stringify(object, {
-    singleQuote: true,
+    defaultStringType: "PLAIN",
+    blockQuote: "literal",
   })
   fs.writeFileSync(path, iconv.encode(yamlString, encoding))
 }
@@ -54,8 +67,13 @@ export function parseDbYaml(internal_path, map) {
   })
 }
 
-export function parseDbYaml_ItemDb(prefix, internal_path, array) {
-  const yaml = readYamlSync(internal_path)
+export function parseDbYaml_ItemDb(
+  prefix,
+  internal_path,
+  array,
+  encoding = "gbk"
+) {
+  const yaml = readYamlSync(internal_path, encoding)
   const { Header, Body, Footer } = yaml
   let Imports = []
   if (Footer != undefined) {
@@ -63,6 +81,7 @@ export function parseDbYaml_ItemDb(prefix, internal_path, array) {
   }
   let item_db_info = {
     path: "",
+    encoding,
     name: "",
     header: Header,
     footer: Footer,
@@ -95,6 +114,11 @@ export function parseDbYaml_ItemDb(prefix, internal_path, array) {
       break
     }
     new_prefix = st_arr.join("/")
-    parseDbYaml_ItemDb(new_prefix, path.resolve(new_prefix, new_path), array)
+    parseDbYaml_ItemDb(
+      new_prefix,
+      path.resolve(new_prefix, new_path),
+      array,
+      encoding
+    )
   })
 }
