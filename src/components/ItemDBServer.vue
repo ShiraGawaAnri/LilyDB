@@ -9,18 +9,32 @@
         style="margin-top: 8px; width: 320px"
       >
         <a-form-item label="加载选择" :class="['item-form']">
-          <a-upload
-            accept=".yml"
-            v-model:file-list="fileList"
-            :before-upload="beforeUpload"
-            :showUploadList="false"
-            action=""
-          >
-            <a-button :loading="spinning">
-              <upload-outlined></upload-outlined>
-              加载Item Db
-            </a-button>
-          </a-upload>
+          <a-space :size="[4, 6]">
+            <a-upload
+              accept=".yml"
+              v-model:file-list="fileList"
+              :before-upload="loadItemDb"
+              :showUploadList="false"
+              action=""
+            >
+              <a-button :loading="spinning">
+                <UploadOutlined />
+                加载Item Db
+              </a-button>
+            </a-upload>
+            <a-upload
+              accept=".yml"
+              v-model:file-list="fileList"
+              :before-upload="loadItemCombo"
+              :showUploadList="false"
+              action=""
+            >
+              <a-button :loading="spinning">
+                <UploadOutlined />
+                加载Item Combo(仅参考)
+              </a-button>
+            </a-upload>
+          </a-space>
         </a-form-item>
         <a-form-item label="编码" :class="['item-form']">
           <a-select
@@ -60,7 +74,7 @@
             size="small"
           >
             <a-tab-pane
-              v-for="(item, index) of viewTabContent"
+              v-for="item of viewTabContent"
               :key="item.Key"
               :tab="
                 item.DefaultTab
@@ -77,7 +91,21 @@
               "
               :closable="!item.DefaultTab"
             >
-              <a-form
+              <ItemDBForm
+                :tableType="'edit'"
+                :formItemData="item"
+                :formItemLabelCol="showKeyToConfig"
+                :activeColKey="activeColKey"
+                :labelCol="labelCol"
+                :wrapperCol="wrapperCol"
+                @show-ref-modal="showRefModal"
+                @tag-close="tagClose"
+                @on-create-by-this="onCreateByThis"
+                @on-create="onCreate"
+                @on-submit="onSubmit"
+                @on-reset="onReset"
+              />
+              <!-- <a-form
                 class="item-db-form"
                 :ref="formRef"
                 :model="item"
@@ -415,9 +443,9 @@
                       "
                     >
                       <a-switch v-model:checked="item.Refineable">
-                        <template #checkedChildren><check-outlined /></template>
+                        <template #checkedChildren><CheckOutlined /></template>
                         <template #unCheckedChildren
-                          ><close-outlined
+                          ><CloseOutlined
                         /></template>
                       </a-switch>
                     </a-form-item>
@@ -618,7 +646,7 @@
                 </a-collapse>
                 <br />
                 <a-form-item
-                  v-if="index === 0"
+                  v-if="item.key === 'default'"
                   :wrapper-col="{ span: 14, offset: 4 }"
                 >
                   <a-button
@@ -642,7 +670,7 @@
                     >重置改动</a-button
                   >
                 </a-form-item>
-              </a-form>
+              </a-form> -->
             </a-tab-pane>
           </a-tabs>
         </a-layout-content>
@@ -730,6 +758,9 @@
                         itemDataBase.data && itemDataBase.data.length >= 2000,
                     }"
                     :customRow="rtCustomRow"
+                    :rowKey="'Id'"
+                    :rowExpandable="(record) => itemComboRowExpandable(record)"
+                    :loading="tableLoading"
                   >
                     <template #bodyCell="{ column, text, record }">
                       <template v-if="column.key === 'operation'">
@@ -744,6 +775,62 @@
                           >{{ !text || column.text }}</a
                         >
                       </template>
+                    </template>
+                    <template
+                      #expandedRowRender="{ record, index, indent, expanded }"
+                    >
+                      <a-table
+                        :columns="itemComboInnerColumns"
+                        :data-source="
+                          getItemComboDataSource(
+                            record,
+                            index,
+                            indent,
+                            expanded
+                          )
+                        "
+                        :pagination="false"
+                      >
+                        <template #bodyCell="{ column, text }">
+                          <template v-if="column.dataIndex === 'Script'">
+                            <span
+                              v-html="
+                                text ? text.replaceAll('\n', '<br />') : text
+                              "
+                            >
+                            </span>
+                          </template>
+                        </template>
+                        <!-- <template #bodyCell="{ text, index, column }">
+                          <template v-if="column.key === 'operation'">
+                            <span class="table-operation">
+                              <a-dropdown>
+                                <template #overlay>
+                                  <a-menu
+                                    @click="
+                                      (e) =>
+                                        onEditCombo(
+                                          e,
+                                          text,
+                                          record,
+                                          index,
+                                          column
+                                        )
+                                    "
+                                  >
+                                    <a-menu-item key="1">编辑套装</a-menu-item>
+                                    <a-menu-item key="2">移除套装</a-menu-item>
+                                  </a-menu>
+                                </template>
+                                <a>
+                                  修改
+                                  <DownOutlined />
+                                </a>
+                              </a-dropdown>
+                            </span>
+                          </template>
+                        </template> -->
+                      </a-table>
                     </template>
                   </a-table>
                 </a-tab-pane>
@@ -787,6 +874,8 @@
                       showQuickJumper:
                         search.results && search.results.length >= 2000,
                     }"
+                    :rowKey="'Id'"
+                    :rowExpandable="(record) => itemComboRowExpandable(record)"
                   >
                     <template #bodyCell="{ column, text, record }">
                       <template v-if="column.dataIndex === 'Id'">
@@ -804,6 +893,33 @@
                           >{{ !text || column.text }}</a
                         >
                       </template>
+                    </template>
+                    <template
+                      #expandedRowRender="{ record, index, indent, expanded }"
+                    >
+                      <a-table
+                        :columns="itemComboInnerColumns"
+                        :data-source="
+                          getItemComboDataSource(
+                            record,
+                            index,
+                            indent,
+                            expanded
+                          )
+                        "
+                        :pagination="false"
+                      >
+                        <template #bodyCell="{ column, text }">
+                          <template v-if="column.dataIndex === 'Script'">
+                            <span
+                              v-html="
+                                text ? text.replaceAll('\n', '<br />') : text
+                              "
+                            >
+                            </span>
+                          </template>
+                        </template>
+                      </a-table>
                     </template>
                   </a-table>
 
@@ -1113,8 +1229,8 @@
             </a-form-item-rest>
           </template>
           <a-switch v-else v-model:checked="attr.val">
-            <template #checkedChildren><check-outlined /></template>
-            <template #unCheckedChildren><close-outlined /></template>
+            <template #checkedChildren><CheckOutlined /></template>
+            <template #unCheckedChildren><CloseOutlined /></template>
           </a-switch>
           <a-button
             size="small"
@@ -1464,8 +1580,8 @@
               :label-col="defaultKeyToConfig.get('Refineable').labelColStyle"
             >
               <a-switch v-model:checked="referItem.Refineable">
-                <template #checkedChildren><check-outlined /></template>
-                <template #unCheckedChildren><close-outlined /></template>
+                <template #checkedChildren><CheckOutlined /></template>
+                <template #unCheckedChildren><CloseOutlined /></template>
               </a-switch>
             </a-form-item>
             <a-form-item
@@ -1948,8 +2064,8 @@
             :label-col="combineEditKeyToConfig.get('Refineable').labelColStyle"
           >
             <a-switch v-model:checked="combineEditItem.Refineable">
-              <template #checkedChildren><check-outlined /></template>
-              <template #unCheckedChildren><close-outlined /></template>
+              <template #checkedChildren><CheckOutlined /></template>
+              <template #unCheckedChildren><CloseOutlined /></template>
             </a-switch>
           </a-form-item>
           <a-form-item
@@ -2174,6 +2290,7 @@ import {
   BarsOutlined,
   SearchOutlined,
   PlusCircleTwoTone,
+  DownOutlined,
 } from "@ant-design/icons-vue"
 import {
   defineComponent,
@@ -2188,10 +2305,11 @@ import {
 } from "vue"
 import { message, Upload, Table, notification } from "ant-design-vue"
 import { getFileType } from "@/utils"
-import { readYamlSync, saveYamlSync, parseDbYaml_ItemDb } from "@/utils/yaml"
+import { readYamlSync, saveYamlSync, parseItemDbYaml } from "@/utils/yaml"
 import { useDraggable } from "@vueuse/core"
 import _ from "lodash"
 import pingyin from "js-pinyin"
+import ItemDBForm from "@/components/item/ItemDBForm.vue"
 const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
@@ -2219,6 +2337,7 @@ const defaultKeys = [
   "EquipLevelMin",
   "EquipLevelMax",
   "Refineable",
+  "Gradable",
   "View",
   "AliasName",
   "Flags",
@@ -2242,17 +2361,24 @@ export default defineComponent({
     BarsOutlined,
     SearchOutlined,
     PlusCircleTwoTone,
+    DownOutlined,
+    ItemDBForm,
   },
   setup() {
     const fileEncoding = ref("AUTO")
     const fileEncodingOptions = [
-      { value: "AUTO", label: "自动检测(默认)" },
-      { value: "GBK", label: "GBK(推荐)" },
+      { value: "AUTO", label: "自动检测(默认-较慢)" },
+      { value: "GBK", label: "GBK(推荐-快)" },
       { value: "UTF-8", label: "UTF-8" },
       { value: "Big5", label: "Big5" },
     ]
     const spinning = ref(false)
     const spinningTip = ref("正在加载中,请稍等...")
+    const tableLoading = ref({
+      delay: 500,
+      spinning: false,
+      tip: "数据交叉过多,处理中...",
+    })
     let settingPath = path.resolve(__dirname, `./config/item_db_settings.json`)
     const settings = reactive(
       JSON.parse(fs.readFileSync(settingPath).toString())
@@ -2427,6 +2553,14 @@ export default defineComponent({
         },
       })
       map.set("Refineable", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("Gradable", {
         labelColStyle: {
           class: "item-form",
           style: {
@@ -2695,6 +2829,7 @@ export default defineComponent({
     //setViewTabKeyToConfig(defaultViewTabContent)
 
     const itemDatas = reactive([])
+    const itemComboDatas = reactive([])
 
     let viewTabContent = reactive([defaultViewTabContent])
 
@@ -2741,32 +2876,15 @@ export default defineComponent({
       }
     }
     const viewTabRemove = (targetKey) => {
-      let lastIndex = 0
-      let index = 0
-      viewTabContent.forEach((item, i) => {
-        if (item.Key === targetKey) {
-          lastIndex = i - 1
-          index = i
-        }
-      })
-      let contents = []
-      while (index > 0) {
-        contents.push(viewTabContent.shift())
-        index--
-        if (index == 0) {
-          let lost = viewTabContent.shift()
-          lost.Watches.forEach((_watch) => _watch())
-        }
-      }
-      while (contents.length) {
-        viewTabContent.unshift(contents.pop())
-      }
-      if (viewTabContent.length && activeViewTabKey.value === targetKey) {
-        if (lastIndex >= 0) {
-          activeViewTabKey.value = viewTabContent[lastIndex].Key
-        } else {
-          activeViewTabKey.value = viewTabContent[0].Key
-        }
+      let _index = viewTabContent.findIndex(
+        (viewItem) => viewItem.Key === targetKey
+      )
+      //第一个不能删除
+      if (_index <= 0) return
+      viewTabContent.splice(_index, 1)
+      if (activeViewTabKey.value === targetKey) {
+        let _cindex = Math.min(viewTabContent.length - 1, _index)
+        activeViewTabKey.value = viewTabContent[_cindex].Key
       }
     }
 
@@ -2783,7 +2901,25 @@ export default defineComponent({
 
     const activeRightTabKey = ref("")
     const activeRightSearchColKey = ref("3")
-    const columns = [
+    const operationColums = [
+      {
+        title: "操作",
+        key: "operation",
+        fixed: "right",
+        width: 60,
+        func: "edit",
+        text: "编辑",
+      },
+      {
+        title: "操作",
+        key: "operation",
+        fixed: "right",
+        width: 60,
+        func: "refer",
+        text: "参照",
+      },
+    ]
+    const columns = reactive([
       {
         title: "Id",
         width: 80,
@@ -2793,7 +2929,7 @@ export default defineComponent({
       },
       {
         title: "Info",
-        width: 180,
+        width: 160,
         dataIndex: "Name",
         fixed: "left",
         resizable: true,
@@ -2813,23 +2949,127 @@ export default defineComponent({
         dataIndex: "Type",
         width: 80,
       },
+      ...operationColums,
+    ])
+
+    const itemComboInnerColumns = [
       {
-        title: "操作",
-        key: "operation",
-        fixed: "right",
-        width: 60,
-        func: "edit",
-        text: "编辑",
+        title: "Combo Items",
+        width: 180,
+        dataIndex: "Combo",
+        fixed: "left",
+        resizable: true,
+        customRender: ({ text, record, index, column }) => {
+          let { Combos } = record
+          if (Array.isArray(Combos) && Combos.length > 0) {
+            return Combos.reduce((prev, next) => {
+              return prev + next.Combo
+                ? next.Combo.filter(
+                    (AegisName) => AegisName !== record.MainItem
+                  )
+                    .map((AegisName) => {
+                      if (record.Items) {
+                        let item = record.Items[AegisName]
+                        if (item) {
+                          return `${item.Name}(${AegisName})`
+                        }
+                      }
+                      return AegisName
+                    })
+                    .join(",")
+                : ""
+            }, "- ")
+          }
+          return "Error"
+        },
       },
       {
-        title: "操作",
-        key: "operation",
-        fixed: "right",
-        width: 60,
-        func: "refer",
-        text: "参照",
+        title: "Script",
+        width: 180,
+        dataIndex: "Script",
       },
+      {
+        title: "Clear",
+        width: 60,
+        dataIndex: "Clear",
+      },
+      // {
+      //   title: "操作",
+      //   width: 60,
+      //   key: "operation",
+      // },
     ]
+
+    const getItemComboDataSource = (item, index, indent, expanded) => {
+      const combos = []
+      if (itemComboDatas.length) {
+        for (let itemComboData of itemComboDatas) {
+          let ic = ItemComboCache[itemComboData.path]
+          if (!ic) continue
+          let { cache } = ic
+          let { AegisName } = item
+          if (cache.get(AegisName)) {
+            for (let combo of itemComboData.data) {
+              let { Combos } = combo
+              let arr = _.filter(
+                Combos,
+                (o) => o.Combo && o.Combo.includes(AegisName)
+              )
+              if (arr.length > 0) {
+                let obj = { Combos: arr }
+                if (combo["Script"] !== undefined) {
+                  obj["Script"] = combo["Script"]
+                }
+                if (combo["Clear"] !== undefined) {
+                  obj["Clear"] = combo["Clear"]
+                }
+                obj["MainItem"] = AegisName
+                if (expanded) {
+                  obj["Items"] = {}
+                  for (let itc of arr) {
+                    let { Combo } = itc
+                    for (let itemData of itemDatas) {
+                      if (itemData.data && Array.isArray(itemData.data)) {
+                        let _its = _.filter(itemData.data, (o) =>
+                          Combo.includes(o.AegisName)
+                        )
+                        for (let _it of _its) {
+                          let { Id, Name, AegisName } = _it
+                          if (Name && AegisName) {
+                            obj["Items"][AegisName] = { Id, Name }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+                combos.unshift(obj)
+              }
+            }
+          }
+        }
+      }
+      return combos
+    }
+
+    const itemComboRowExpandable = (item) => {
+      if (!["Armor", "Weapon", "Card", "ShadowGear"].includes(item.Type)) {
+        return false
+      }
+      const combos = getItemComboDataSource(item, 0, 0, false)
+      return combos.length > 0
+    }
+
+    const onEditCombo = (e, combos, item, index, column) => {
+      switch (e.key) {
+        case "1":
+          break
+      }
+      console.log(combos)
+      console.log(item)
+      console.log(index)
+      console.log(column)
+    }
 
     const selectedRowKeys = ref([])
     const onSelectChange = (changableRowKeys) => {
@@ -2859,7 +3099,7 @@ export default defineComponent({
       },
       {
         title: "Info",
-        width: 180,
+        width: 160,
         dataIndex: "Name",
         fixed: "left",
         resizable: true,
@@ -2879,22 +3119,7 @@ export default defineComponent({
         dataIndex: "PathName",
         width: 80,
       },
-      {
-        title: "操作",
-        key: "operation",
-        fixed: "right",
-        width: 60,
-        func: "edit",
-        text: "编辑",
-      },
-      {
-        title: "操作",
-        key: "operation",
-        fixed: "right",
-        width: 60,
-        func: "refer",
-        text: "参照",
-      },
+      ...operationColums,
     ]
     const searchSelectedRowKeys = ref([])
     const onSearchSelectChange = (changableRowKeys) => {
@@ -2992,49 +3217,122 @@ export default defineComponent({
 
     const fileList = ref([])
 
-    const beforeUpload = (file) => {
-      const isYML = getFileType(file.name).toLowerCase() == "yml"
-      if (!isYML) {
-        message.error(`${file.name} 只能读取 yml 文件`)
-      }
-      spinning.value = true
-      spinningTip.value = "正在加载中,请稍等..."
-      setTimeout(() => {
-        const data = readYamlSync(file.path, toRaw(fileEncoding.value))
-        if (!data) {
-          message.error(`${file.name} 数据缺失`)
-          spinning.value = false
-          return false
+    const loadDb = (file, CheckHeader, StoreData) => {
+      return new Promise((resolve, reject) => {
+        const isYML = getFileType(file.name).toLowerCase() == "yml"
+        if (!isYML) {
+          message.error(`${file.name} 只能读取 yml 文件`)
         }
-        const { Header, Footer } = data
+        spinning.value = true
+        spinningTip.value = "正在加载中,请稍等..."
+        setTimeout(() => {
+          const data = readYamlSync(file.path, toRaw(fileEncoding.value))
+          if (!data) {
+            message.error(`${file.name} 数据缺失`)
+            reject()
+            return
+          }
+          const { Header, Footer } = data
 
-        if (!data.Header || (!data.Body && !Footer)) {
-          message.error(`${file.name} 数据缺失`)
-          spinning.value = false
-          return false
-        }
-        if (Header.Type !== "ITEM_DB") {
-          message.error(`${file.name} Header中Type不是ITEM DB`)
-          spinning.value = false
-          return false
-        }
-        let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
-        try {
-          parseDbYaml_ItemDb(
-            prefix,
-            file.path,
-            itemDatas,
-            toRaw(fileEncoding.value)
-          )
-        } catch (error) {
-          message.error(
-            `加载文件Prefix:${prefix},Path:${file.path}时,遇到预期外的错误${error},请上报给作者`,
-            30
+          if (!data.Header || (!data.Body && !Footer)) {
+            message.error(`${file.name} 数据缺失`)
+            reject()
+            return
+          }
+          if (Header.Type !== CheckHeader) {
+            message.error(`${file.name} Header中Type不是${CheckHeader}`)
+            reject()
+            return
+          }
+          let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
+          try {
+            let newAdd = []
+            parseItemDbYaml(
+              prefix,
+              file.path,
+              StoreData,
+              newAdd,
+              toRaw(fileEncoding.value)
+            )
+            resolve(newAdd)
+          } catch (error) {
+            message.error(
+              `加载文件Prefix:${prefix},Path:${file.path}时,遇到预期外的错误${error},请上报给作者`,
+              30
+            )
+            reject(false)
+          }
+        }, 100)
+      })
+    }
+
+    const loadItemDb = async (file) => {
+      try {
+        const newAdd = await loadDb(file, "ITEM_DB", itemDatas)
+        if (Array.isArray(newAdd) && newAdd.length > 0) {
+          let sum = newAdd.reduce((prev, next) => {
+            return (prev && prev.count ? prev.count : 0) + next.count
+          }, 0)
+          message.success(
+            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个道具`
           )
         }
         activeRightTabKey.value = itemDatas.length ? itemDatas[0].path : ""
+      } catch (reject) {
+        console.log(reject)
+      } finally {
         spinning.value = false
-      }, 100)
+      }
+      return false
+    }
+
+    const ItemComboCache = reactive({})
+
+    const loadItemCombo = async (file) => {
+      try {
+        const newAdd = await loadDb(file, "COMBO_DB", itemComboDatas)
+        if (Array.isArray(newAdd) && newAdd.length > 0) {
+          let sum = newAdd.reduce((prev, next) => {
+            return (prev && prev.count ? prev.count : 0) + next.count
+          }, 0)
+          message.success(
+            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个套装`
+          )
+          newAdd.forEach((each) => {
+            let { path, name } = each
+            let target = itemComboDatas.find((ic) => ic.path === path)
+            if (!target) return false
+            let cache = new Map()
+            ItemComboCache[path] = { path, name, cache }
+            for (let combo of target.data) {
+              let { Combos } = combo
+              let flow = _.flow([(item) => _.map(item, "Combo"), _.flatten])
+              let aegisNames = flow(Combos)
+              aegisNames.forEach((AegisName) => {
+                let val = cache.has(AegisName) ? cache.get(AegisName) : 0
+                cache.set(AegisName, ++val)
+              })
+            }
+          })
+          // if (columns.findIndex((a) => a.dataIndex === "Combos") === -1) {
+          //   let _index = columns.findIndex((a) => a.dataIndex === "Name")
+          //   if (_index > -1) {
+          //     columns.splice(_index + 1, 0, {
+          //       title: "Combos",
+          //       width: 120,
+          //       dataIndex: "Combos",
+          //       customRender: ({ text, record, index, column }) => {
+          //         return "10"
+          //       },
+          //     })
+          //   }
+          // }
+        }
+      } catch (reject) {
+        console.log(reject)
+      } finally {
+        spinning.value = false
+      }
       return false
     }
 
@@ -3203,7 +3501,6 @@ export default defineComponent({
           }
           itemData.data.push(newData)
         }
-
         let YAMLOBJECT = {
           Header: itemData.header,
           Body: itemData.data,
@@ -3462,25 +3759,34 @@ export default defineComponent({
     }
 
     const copyFromRecord = (target, record) => {
-      for (let key in target) {
-        if (key === "SourceData") continue
-        if (Object.keys(target).includes(key)) {
-          let prop = record[key]
-          if (Array.isArray(prop)) {
-            target[key] = []
-          } else if (typeof prop === "object") {
-            target[key] = []
-            if (Object.keys(prop).length) {
-              for (let k2 in prop) {
-                if (prop[k2] === true) {
-                  target[key].push(k2)
-                } else if (Number.isInteger(prop[k2])) {
-                  target[key].push(`${k2}:${prop[k2]}`)
-                }
+      for (let key of defaultKeys) {
+        let prop = record[key]
+        if (Array.isArray(prop)) {
+          target[key] = []
+        } else if (typeof prop === "object") {
+          target[key] = []
+          if (Object.keys(prop).length) {
+            for (let k2 in prop) {
+              if (prop[k2] === true) {
+                target[key].push(k2)
+              } else if (Number.isInteger(prop[k2])) {
+                target[key].push(`${k2}:${prop[k2]}`)
               }
             }
-          } else {
-            target[key] = prop
+          }
+        } else if (prop !== undefined) {
+          target[key] = prop
+        } else {
+          let _type = typeof target[key]
+          switch (_type) {
+            case "object":
+              if (Array.isArray(target[key])) {
+                target[key] = []
+              }
+              break
+            default:
+              target[key] = prop
+              break
           }
         }
       }
@@ -3543,6 +3849,7 @@ export default defineComponent({
       obj.FormSetting = {}
       obj.FormReset = false
       obj.Watches = []
+      obj.DefaultTab = false
       setViewTabFormSetting(obj, obj)
       let _t = viewTabContent.shift()
       viewTabContent.unshift(obj)
@@ -3643,7 +3950,7 @@ export default defineComponent({
       if (viewTabContent[index].Watches.length > 0) {
         viewTabContent[index].Watches.forEach((_watch) => _watch())
       }
-      viewTabContent[index] = defaultViewTabContent
+      viewTabContent[index] = toRaw(defaultViewTabContent)
       copyFromRecord(viewTabContent[index], record)
       viewTabContent[index].DefaultTab = true
       viewTabContent[index].Key = "default"
@@ -4269,6 +4576,7 @@ export default defineComponent({
       fileEncodingOptions,
       spinning,
       spinningTip,
+      tableLoading,
       settings,
       defaultKeyToConfig,
       showKeyToConfig,
@@ -4289,6 +4597,10 @@ export default defineComponent({
       activeRightTabKey,
       activeRightSearchColKey,
       columns,
+      itemComboInnerColumns,
+      getItemComboDataSource,
+      itemComboRowExpandable,
+      onEditCombo,
       selectedRowKeys,
       rowSelection,
       hasSelected,
@@ -4305,7 +4617,8 @@ export default defineComponent({
       fileList,
       tval: undefined,
       viewTabContent,
-      beforeUpload,
+      loadItemDb,
+      loadItemCombo,
       tagClose,
       onCreateByThis,
       onCreate,
