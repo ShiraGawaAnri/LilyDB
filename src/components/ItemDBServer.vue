@@ -43,14 +43,6 @@
           ></a-select>
         </a-form-item>
       </a-form>
-
-      <!-- <a-button
-        style="margin-left: 25px"
-        :loading="spinning"
-        @click="showReferDrawer"
-      >
-        展开参照列表
-      </a-button> -->
     </a-layout-header>
     <a-spin :tip="'正在加载中,请稍等...'" :spinning="spinning" size="large">
       <a-layout style="background: #001529">
@@ -58,12 +50,8 @@
           style="min-width: 720px; width: 720px; max-width: 720px"
         >
           <a-divider />
-          <!-- <a-radio-group v-model:value="viewTabMode" :style="{ marginBottom: '8px' }">
-          <a-radio-button value="top">Horizontal</a-radio-button>
-          <a-radio-button value="left">Vertical</a-radio-button>
-        </a-radio-group> -->
-
           <a-tabs
+            :class="['view-database-tab']"
             v-model:activeKey="activeViewTabKey"
             :tab-position="viewTabMode"
             :style="{ height: '100%' }"
@@ -95,7 +83,7 @@
                 :tableType="'edit'"
                 :formItemData="item"
                 :formItemLabelCol="showKeyToConfig"
-                :activeColKey="activeColKey"
+                :activeColKey="['1']"
                 :labelCol="labelCol"
                 :wrapperCol="wrapperCol"
                 @show-ref-modal="showRefModal"
@@ -105,572 +93,6 @@
                 @on-submit="onSubmit"
                 @on-reset="onReset"
               />
-              <!-- <a-form
-                class="item-db-form"
-                :ref="formRef"
-                :model="item"
-                :label-col="labelCol"
-                :wrapper-col="wrapperCol"
-                style="min-width: 720px"
-              >
-                <a-collapse
-                  v-model:activeKey="activeColKey"
-                  expand-icon-position="left"
-                >
-                  <a-collapse-panel key="1" header="Main Attribute">
-                    <a-form-item label="ID">
-                      <a-space :size="72">
-                        <span>{{ item.Id }}</span>
-                        <a-input
-                          v-if="item.Path"
-                          :value="item.Path"
-                          :disabled="true"
-                          :addonBefore="'来源:'"
-                          size="small"
-                          style="width: 300px"
-                        />
-                      </a-space>
-                    </a-form-item>
-                    <a-row justify="start">
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="short"
-                          label="AegisName"
-                          :label-col="
-                            showKeyToConfig.get('AegisName').labelColStyle
-                          "
-                        >
-                          <a-input
-                            v-model:value="item.AegisName"
-                            placeholder="AegisName" /></a-form-item
-                      ></a-col>
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="short flex-label"
-                          label="Name"
-                          :label-col="showKeyToConfig.get('Name').labelColStyle"
-                        >
-                          <a-input
-                            v-model:value="item.Name"
-                            placeholder="Name"
-                          /> </a-form-item
-                      ></a-col>
-                    </a-row>
-                    <a-row justify="start">
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="short"
-                          label="Type"
-                          :label-col="showKeyToConfig.get('Type').labelColStyle"
-                        >
-                          <a-select
-                            v-model:value="item.Type"
-                            show-search
-                            allowClear
-                            placeholder="Select item type"
-                            :options="item['FormSetting']['Type']"
-                            :filter-option="filterOption"
-                          ></a-select> </a-form-item
-                      ></a-col>
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="short"
-                          label="SubType"
-                          :label-col="
-                            showKeyToConfig.get('SubType').labelColStyle
-                          "
-                        >
-                          <a-select
-                            v-model:value="item.SubType"
-                            show-search
-                            allowClear
-                            placeholder="Select item subtype"
-                            :options="item['FormSetting']['SubType']"
-                            :filter-option="filterOption"
-                          ></a-select> </a-form-item
-                      ></a-col>
-                    </a-row>
-                    <a-row justify="start">
-                      <a-col :span="8"
-                        ><a-form-item
-                          class="min-short"
-                          label="Buy"
-                          :label-col="showKeyToConfig.get('Buy').labelColStyle"
-                        >
-                          <a-input-number
-                            v-model:value="item.Buy"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                      <a-col :span="8"
-                        ><a-form-item
-                          class="min-short"
-                          label="Sell"
-                          :label-col="showKeyToConfig.get('Sell').labelColStyle"
-                        >
-                          <a-input-number
-                            v-model:value="item.Sell"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                      <a-col :span="8"
-                        ><a-form-item
-                          class="min-short"
-                          label="Weight"
-                          :label-col="
-                            showKeyToConfig.get('Weight').labelColStyle
-                          "
-                        >
-                          <a-input-number
-                            v-model:value="item.Weight"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                    </a-row>
-                    <a-row justify="start">
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="min-short"
-                          label="Attack"
-                          :label-col="
-                            showKeyToConfig.get('Attack').labelColStyle
-                          "
-                        >
-                          <a-input-number
-                            v-model:value="item.Attack"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="min-short"
-                          label="MagicAttack"
-                          :label-col="
-                            showKeyToConfig.get('MagicAttack').labelColStyle
-                          "
-                        >
-                          <a-input-number
-                            v-model:value="item.MagicAttack"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                    </a-row>
-
-                    <a-form-item
-                      class="min-short"
-                      label="Defense"
-                      :label-col="showKeyToConfig.get('Defense').labelColStyle"
-                    >
-                      <a-input-number
-                        v-model:value="item.Defense"
-                        placeholder=">= 0"
-                        :allowClear="true"
-                        :min="0"
-                      />
-                    </a-form-item>
-
-                    <a-row justify="start">
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="min-short"
-                          label="Range"
-                          :label-col="
-                            showKeyToConfig.get('Range').labelColStyle
-                          "
-                        >
-                          <a-input-number
-                            v-model:value="item.Range"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                      <a-col :span="12"
-                        ><a-form-item
-                          class="min-short"
-                          label="Slots"
-                          :label-col="
-                            showKeyToConfig.get('Slots').labelColStyle
-                          "
-                        >
-                          <a-input-number
-                            v-model:value="item.Slots"
-                            placeholder=">= 0"
-                            :allowClear="true"
-                            :min="0"
-                          /> </a-form-item
-                      ></a-col>
-                    </a-row>
-
-                    <a-form-item
-                      label="Jobs"
-                      :label-col="showKeyToConfig.get('Jobs').labelColStyle"
-                    >
-                      <span v-if="!item.Jobs || item.Jobs.length === 0"
-                        >全职业 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Jobs"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Jobs')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Jobs')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="Classes"
-                      :label-col="showKeyToConfig.get('Classes').labelColStyle"
-                    >
-                      <span v-if="!item.Classes || item.Classes.length === 0"
-                        >全阶级 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Classes"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Classes')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Classes')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="Gender"
-                      :label-col="showKeyToConfig.get('Gender').labelColStyle"
-                    >
-                      <a-select
-                        v-model:value="item.Gender"
-                        show-search
-                        allowClear
-                        placeholder="Select gender"
-                        :options="item['FormSetting']['Gender']"
-                        :filter-option="filterOption"
-                        style="width: 150px"
-                      ></a-select>
-                    </a-form-item>
-                    <a-form-item
-                      label="Locations"
-                      :label-col="
-                        showKeyToConfig.get('Locations').labelColStyle
-                      "
-                    >
-                      <span
-                        v-if="!item.Locations || item.Locations.length === 0"
-                        >未设定位置 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Locations"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Locations')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Locations')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item label="EquipLevel">
-                      <a-input-group compact>
-                        <a-input
-                          v-model:value="item.EquipLevelMin"
-                          style="width: 120px; text-align: center"
-                          placeholder="EquipLevelMin"
-                        />
-                        <a-input
-                          v-model:value="tval"
-                          style="
-                            width: 30px;
-                            border-left: 0;
-                            pointer-events: none;
-                            background-color: #fff;
-                          "
-                          placeholder="~"
-                          disabled
-                        />
-                        <a-input
-                          v-model:value="item.EquipLevelMax"
-                          style="
-                            width: 120px;
-                            text-align: center;
-                            border-left: 0;
-                          "
-                          placeholder="EquipLevelMax"
-                        />
-                      </a-input-group>
-                    </a-form-item>
-                    <a-form-item
-                      label="Refineable"
-                      :label-col="
-                        showKeyToConfig.get('Refineable').labelColStyle
-                      "
-                    >
-                      <a-switch v-model:checked="item.Refineable">
-                        <template #checkedChildren><CheckOutlined /></template>
-                        <template #unCheckedChildren
-                          ><CloseOutlined
-                        /></template>
-                      </a-switch>
-                    </a-form-item>
-                    <a-form-item
-                      class="min-short"
-                      label="View"
-                      :label-col="showKeyToConfig.get('View').labelColStyle"
-                    >
-                      <a-input
-                        v-model:value="item.View"
-                        placeholder=">= 0"
-                        :allowClear="true"
-                      />
-                    </a-form-item>
-                    <a-form-item
-                      label="Flags"
-                      :label-col="showKeyToConfig.get('Flags').labelColStyle"
-                    >
-                      <span v-if="!item.Flags || item.Flags.length === 0"
-                        >无约束 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Flags"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Flags')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Flags')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="Delay"
-                      :label-col="showKeyToConfig.get('Delay').labelColStyle"
-                    >
-                      <span v-if="!item.Delay || item.Delay.length === 0"
-                        >无使用延迟 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Delay"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Delay')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Delay')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="Stack"
-                      :label-col="showKeyToConfig.get('Stack').labelColStyle"
-                    >
-                      <span v-if="!item.Stack || item.Stack.length === 0"
-                        >不限制堆叠 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Stack"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Stack')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Stack')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="NoUse"
-                      :label-col="showKeyToConfig.get('NoUse').labelColStyle"
-                    >
-                      <span v-if="!item.NoUse || item.NoUse.length === 0"
-                        >不限制使用 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.NoUse"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'NoUse')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'NoUse')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <a-form-item
-                      label="Trade"
-                      :label-col="showKeyToConfig.get('Trade').labelColStyle"
-                    >
-                      <span v-if="!item.Trade || item.Trade.length === 0"
-                        >不限制物品移动 或
-                      </span>
-                      <a-tag
-                        v-else
-                        closable
-                        v-for="tag in item.Trade"
-                        :key="tag"
-                        @close="tagClose(tag, item, 'Trade')"
-                      >
-                        {{ tag }}
-                      </a-tag>
-                      <a-button
-                        type="dashed"
-                        shape="circle"
-                        size="small"
-                        style="margin-left: +4px"
-                        @click="showRefModal(item, 'Trade')"
-                      >
-                        <template #icon><PlusOutlined /></template>
-                      </a-button>
-                    </a-form-item>
-                    <template #extra
-                      ><setting-outlined @click="handleExpandClick"
-                    /></template>
-                  </a-collapse-panel>
-                  <a-collapse-panel key="2" header="Script">
-                    <a-form-item
-                      label="Script"
-                      :label-col="showKeyToConfig.get('Script').labelColStyle"
-                    >
-                      <a-textarea
-                        v-model:value="item.Script"
-                        :auto-size="{ minRows: 10 }"
-                        style="white-space: pre-wrap"
-                      />
-                    </a-form-item>
-                    <template #extra
-                      ><setting-outlined @click="handleExpandClick"
-                    /></template>
-                  </a-collapse-panel>
-                  <a-collapse-panel key="3" header="EquipScript">
-                    <a-form-item
-                      label="EquipScript"
-                      :label-col="
-                        showKeyToConfig.get('EquipScript').labelColStyle
-                      "
-                    >
-                      <a-textarea
-                        v-model:value="item.EquipScript"
-                        :auto-size="{ minRows: 10 }"
-                        style="white-space: pre-wrap"
-                      />
-                    </a-form-item>
-                    <template #extra
-                      ><setting-outlined @click="handleExpandClick"
-                    /></template>
-                  </a-collapse-panel>
-                  <a-collapse-panel key="4" header="UnEquipScript">
-                    <a-form-item
-                      label="UnEquipScript"
-                      :label-col="
-                        showKeyToConfig.get('UnEquipScript').labelColStyle
-                      "
-                    >
-                      <a-textarea
-                        v-model:value="item.UnEquipScript"
-                        :auto-size="{ minRows: 10 }"
-                        style="white-space: pre-wrap"
-                      />
-                    </a-form-item>
-                    <template #extra
-                      ><setting-outlined @click="handleExpandClick"
-                    /></template>
-                  </a-collapse-panel>
-                </a-collapse>
-                <br />
-                <a-form-item
-                  v-if="item.key === 'default'"
-                  :wrapper-col="{ span: 14, offset: 4 }"
-                >
-                  <a-button
-                    v-if="item.Id > 0"
-                    type="primary"
-                    @click="onCreateByThis(item)"
-                    >以此为模板</a-button
-                  >
-                  <a-button style="margin-left: 10px" @click="onCreate()"
-                    >创建新道具</a-button
-                  >
-                </a-form-item>
-                <a-form-item
-                  v-else-if="index > 0"
-                  :wrapper-col="{ span: 14, offset: 4 }"
-                >
-                  <a-button type="primary" @click="onSubmit(item)"
-                    >更新数据</a-button
-                  >
-                  <a-button style="margin-left: 10px" @click="onReset(item)"
-                    >重置改动</a-button
-                  >
-                </a-form-item>
-              </a-form> -->
             </a-tab-pane>
           </a-tabs>
         </a-layout-content>
@@ -731,108 +153,18 @@
                   :key="itemDataBase.path"
                   :tab="`${itemDataBase.name}`"
                 >
-                  <!-- <div>
-                    <div style="margin-bottom: 16px">
-                      <a-button
-                        type="primary"
-                        :disabled="!hasSelected"
-                        @click="combineEdit(selectedRowKeys)"
-                      >
-                        批量编辑
-                      </a-button>
-                      <span style="margin-left: 8px">
-                        <template v-if="hasSelected">
-                          {{ `Selected ${selectedRowKeys.length} items` }}
-                        </template>
-                      </span>
-                    </div>:row-selection="rowSelection"
-                  </div> -->
-                  <a-table
+                  <ItemDBTable
+                    :rowSelection="null"
                     :columns="columns"
-                    :data-source="itemDataBase.data"
-                    :scroll="{ x: 200, y: 700 }"
-                    :pagination="{
-                      responsive: true,
-                      hideOnSinglePage: true,
-                      showQuickJumper:
-                        itemDataBase.data && itemDataBase.data.length >= 2000,
-                    }"
-                    :customRow="rtCustomRow"
+                    :dataSource="itemDataBase.data"
                     :rowKey="'Id'"
-                    :rowExpandable="(record) => itemComboRowExpandable(record)"
-                    :loading="tableLoading"
-                  >
-                    <template #bodyCell="{ column, text, record }">
-                      <template v-if="column.key === 'operation'">
-                        <a
-                          v-if="column.func === 'edit'"
-                          @click="onJoinViewTab(record)"
-                          >{{ !text || column.text }}</a
-                        >
-                        <a
-                          v-else-if="column.func === 'refer'"
-                          @click="onAddRefer(record)"
-                          >{{ !text || column.text }}</a
-                        >
-                      </template>
-                    </template>
-                    <template
-                      #expandedRowRender="{ record, index, indent, expanded }"
-                    >
-                      <a-table
-                        :columns="itemComboInnerColumns"
-                        :data-source="
-                          getItemComboDataSource(
-                            record,
-                            index,
-                            indent,
-                            expanded
-                          )
-                        "
-                        :pagination="false"
-                      >
-                        <template #bodyCell="{ column, text }">
-                          <template v-if="column.dataIndex === 'Script'">
-                            <span
-                              v-html="
-                                text ? text.replaceAll('\n', '<br />') : text
-                              "
-                            >
-                            </span>
-                          </template>
-                        </template>
-                        <!-- <template #bodyCell="{ text, index, column }">
-                          <template v-if="column.key === 'operation'">
-                            <span class="table-operation">
-                              <a-dropdown>
-                                <template #overlay>
-                                  <a-menu
-                                    @click="
-                                      (e) =>
-                                        onEditCombo(
-                                          e,
-                                          text,
-                                          record,
-                                          index,
-                                          column
-                                        )
-                                    "
-                                  >
-                                    <a-menu-item key="1">编辑套装</a-menu-item>
-                                    <a-menu-item key="2">移除套装</a-menu-item>
-                                  </a-menu>
-                                </template>
-                                <a>
-                                  修改
-                                  <DownOutlined />
-                                </a>
-                              </a-dropdown>
-                            </span>
-                          </template>
-                        </template> -->
-                      </a-table>
-                    </template>
-                  </a-table>
+                    :innerColumns="itemComboInnerColumns"
+                    :comboDataSource="itemComboDatas"
+                    :itemComboCache="itemComboCache"
+                    @on-join-view-tab="onJoinViewTab"
+                    @on-add-refer="onAddRefer"
+                    @on-replace-view="onReplaceView"
+                  />
                 </a-tab-pane>
               </a-tabs>
             </a-collapse-panel>
@@ -863,96 +195,19 @@
                       </span>
                     </div>
                   </div>
-                  <a-table
-                    :row-selection="searchRowSelection"
+                  <ItemDBTable
+                    :type="'search'"
                     :columns="searchColumns"
-                    :data-source="search.results"
-                    :scroll="{ x: 200, y: 700 }"
-                    :pagination="{
-                      responsive: true,
-                      hideOnSinglePage: true,
-                      showQuickJumper:
-                        search.results && search.results.length >= 2000,
-                    }"
-                    :rowKey="'Id'"
-                    :rowExpandable="(record) => itemComboRowExpandable(record)"
-                  >
-                    <template #bodyCell="{ column, text, record }">
-                      <template v-if="column.dataIndex === 'Id'">
-                        <a @click="onReplaceViewBySearch(record)">{{ text }}</a>
-                      </template>
-                      <template v-else-if="column.key === 'operation'">
-                        <a
-                          v-if="column.func === 'edit'"
-                          @click="onJoinViewTab(record)"
-                          >{{ !text || column.text }}</a
-                        >
-                        <a
-                          v-else-if="column.func === 'refer'"
-                          @click="onAddRefer(record)"
-                          >{{ !text || column.text }}</a
-                        >
-                      </template>
-                    </template>
-                    <template
-                      #expandedRowRender="{ record, index, indent, expanded }"
-                    >
-                      <a-table
-                        :columns="itemComboInnerColumns"
-                        :data-source="
-                          getItemComboDataSource(
-                            record,
-                            index,
-                            indent,
-                            expanded
-                          )
-                        "
-                        :pagination="false"
-                      >
-                        <template #bodyCell="{ column, text }">
-                          <template v-if="column.dataIndex === 'Script'">
-                            <span
-                              v-html="
-                                text ? text.replaceAll('\n', '<br />') : text
-                              "
-                            >
-                            </span>
-                          </template>
-                        </template>
-                      </a-table>
-                    </template>
-                  </a-table>
-
-                  <!-- <a-list
-                    item-layout="horizontal"
-                    :data-source="search.results"
-                    :pagination="{
-                      responsive: true,
-                      hideOnSinglePage: true,
-                      showQuickJumper:
-                        search.results && search.results.length >= 2000,
-                    }"
-                  >
-                    <template #renderItem="{ item }">
-                      <a-list-item>
-                        <template #actions>
-                          <a
-                            key="list-loadmore-more"
-                            @click="onJoinViewTabBySearch(item)"
-                            >加入编辑</a
-                          >
-                        </template>
-                        <a-list-item-meta>
-                          <template #title>
-                            <a @click="onReplaceViewBySearch(item)">{{
-                              `Id:${item.Id} Name:${item.Name}`
-                            }}</a>
-                          </template>
-                        </a-list-item-meta>
-                        <div>{{ item.PathName }}</div>
-                      </a-list-item>
-                    </template>
-                  </a-list> -->
+                    :dataSource="search.results"
+                    :rowKey="'key'"
+                    :innerColumns="itemComboInnerColumns"
+                    :comboDataSource="itemComboDatas"
+                    :itemComboCache="itemComboCache"
+                    @on-join-view-tab="onJoinViewTab"
+                    @on-add-refer="onAddRefer"
+                    @on-replace-view="onReplaceView"
+                    @on-search-select-change="onSearchSelectChange"
+                  />
                 </a-collapse-panel>
               </a-collapse>
             </a-collapse-panel>
@@ -1292,435 +547,20 @@
       :mask="false"
       :maskClosable="false"
     >
-      <a-form
-        class="item-db-form-refer"
-        :ref="formRefRefer"
-        :model="referItem"
-        :label-col="labelCol"
-        :wrapper-col="wrapperCol"
-        style="min-width: 600px"
-      >
-        <a-collapse
-          v-model:activeKey="activeColKey"
-          expand-icon-position="left"
-        >
-          <a-collapse-panel key="1" header="Main Attribute">
-            <a-form-item label="ID">
-              <a-space :size="72">
-                <span>{{ referItem.Id }}</span>
-                <a-input
-                  v-if="referItem.Path"
-                  :value="referItem.Path"
-                  :disabled="true"
-                  :addonBefore="'来源:'"
-                  size="small"
-                  style="width: 300px"
-                />
-              </a-space>
-            </a-form-item>
-            <a-row justify="start">
-              <a-col :span="12"
-                ><a-form-item
-                  class="short"
-                  label="AegisName"
-                  :label-col="defaultKeyToConfig.get('AegisName').labelColStyle"
-                >
-                  <a-input
-                    v-model:value="referItem.AegisName"
-                    placeholder="AegisName" /></a-form-item
-              ></a-col>
-              <a-col :span="12"
-                ><a-form-item
-                  class="short flex-label"
-                  label="Name"
-                  :label-col="defaultKeyToConfig.get('Name').labelColStyle"
-                >
-                  <a-input
-                    v-model:value="referItem.Name"
-                    placeholder="Name"
-                  /> </a-form-item
-              ></a-col>
-            </a-row>
-            <a-row justify="start">
-              <a-col :span="12"
-                ><a-form-item
-                  class="short"
-                  label="Type"
-                  :label-col="defaultKeyToConfig.get('Type').labelColStyle"
-                >
-                  <a-select
-                    v-model:value="referItem.Type"
-                    show-search
-                    allowClear
-                    placeholder="Select item type"
-                    :options="referItem['FormSetting']['Type']"
-                    :filter-option="filterOption"
-                  ></a-select> </a-form-item
-              ></a-col>
-              <a-col :span="12"
-                ><a-form-item
-                  class="short"
-                  label="SubType"
-                  :label-col="defaultKeyToConfig.get('SubType').labelColStyle"
-                >
-                  <a-select
-                    v-model:value="referItem.SubType"
-                    show-search
-                    allowClear
-                    placeholder="Select item subtype"
-                    :options="referItem['FormSetting']['SubType']"
-                    :filter-option="filterOption"
-                  ></a-select> </a-form-item
-              ></a-col>
-            </a-row>
-            <a-row justify="start">
-              <a-col :span="8"
-                ><a-form-item
-                  class="min-short"
-                  label="Buy"
-                  :label-col="defaultKeyToConfig.get('Buy').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Buy"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-              <a-col :span="8"
-                ><a-form-item
-                  class="min-short"
-                  label="Sell"
-                  :label-col="defaultKeyToConfig.get('Sell').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Sell"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-              <a-col :span="8"
-                ><a-form-item
-                  class="min-short"
-                  label="Weight"
-                  :label-col="defaultKeyToConfig.get('Weight').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Weight"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-            </a-row>
-            <a-row justify="start">
-              <a-col :span="12"
-                ><a-form-item
-                  class="min-short"
-                  label="Attack"
-                  :label-col="defaultKeyToConfig.get('Attack').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Attack"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-              <a-col :span="12"
-                ><a-form-item
-                  class="min-short"
-                  label="MagicAttack"
-                  :label-col="
-                    defaultKeyToConfig.get('MagicAttack').labelColStyle
-                  "
-                >
-                  <a-input-number
-                    v-model:value="referItem.MagicAttack"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-            </a-row>
-
-            <a-form-item
-              class="min-short"
-              label="Defense"
-              :label-col="defaultKeyToConfig.get('Defense').labelColStyle"
-            >
-              <a-input-number
-                v-model:value="referItem.Defense"
-                placeholder=">= 0"
-                :allowClear="true"
-                :min="0"
-              />
-            </a-form-item>
-
-            <a-row justify="start">
-              <a-col :span="12"
-                ><a-form-item
-                  class="min-short"
-                  label="Range"
-                  :label-col="defaultKeyToConfig.get('Range').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Range"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-              <a-col :span="12"
-                ><a-form-item
-                  class="min-short"
-                  label="Slots"
-                  :label-col="defaultKeyToConfig.get('Slots').labelColStyle"
-                >
-                  <a-input-number
-                    v-model:value="referItem.Slots"
-                    placeholder=">= 0"
-                    :allowClear="true"
-                    :min="0"
-                  /> </a-form-item
-              ></a-col>
-            </a-row>
-
-            <a-form-item
-              label="Jobs"
-              :label-col="defaultKeyToConfig.get('Jobs').labelColStyle"
-            >
-              <span v-if="!referItem.Jobs || referItem.Jobs.length === 0"
-                >全职业
-              </span>
-              <a-tag
-                v-else
-                :closable="false"
-                v-for="tag in referItem.Jobs"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="Classes"
-              :label-col="defaultKeyToConfig.get('Classes').labelColStyle"
-            >
-              <span v-if="!referItem.Classes || referItem.Classes.length === 0"
-                >全阶级
-              </span>
-              <a-tag
-                v-else
-                closable
-                v-for="tag in referItem.Classes"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="Gender"
-              :label-col="defaultKeyToConfig.get('Gender').labelColStyle"
-            >
-              <a-select
-                v-model:value="referItem.Gender"
-                show-search
-                allowClear
-                placeholder="Select gender"
-                :options="referItem['FormSetting']['Gender']"
-                :filter-option="filterOption"
-                style="width: 150px"
-              ></a-select>
-            </a-form-item>
-            <a-form-item
-              label="Locations"
-              :label-col="defaultKeyToConfig.get('Locations').labelColStyle"
-            >
-              <span
-                v-if="!referItem.Locations || referItem.Locations.length === 0"
-                >未设定位置
-              </span>
-              <a-tag
-                v-else
-                closable
-                v-for="tag in referItem.Locations"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item label="EquipLevel">
-              <a-input-group compact>
-                <a-input
-                  v-model:value="referItem.EquipLevelMin"
-                  style="width: 120px; text-align: center"
-                  placeholder="EquipLevelMin"
-                />
-                <a-input
-                  v-model:value="tval"
-                  style="
-                    width: 30px;
-                    border-left: 0;
-                    pointer-events: none;
-                    background-color: #fff;
-                  "
-                  placeholder="~"
-                  disabled
-                />
-                <a-input
-                  v-model:value="referItem.EquipLevelMax"
-                  style="width: 120px; text-align: center; border-left: 0"
-                  placeholder="EquipLevelMax"
-                />
-              </a-input-group>
-            </a-form-item>
-            <a-form-item
-              label="Refineable"
-              :label-col="defaultKeyToConfig.get('Refineable').labelColStyle"
-            >
-              <a-switch v-model:checked="referItem.Refineable">
-                <template #checkedChildren><CheckOutlined /></template>
-                <template #unCheckedChildren><CloseOutlined /></template>
-              </a-switch>
-            </a-form-item>
-            <a-form-item
-              class="min-short"
-              label="View"
-              :label-col="defaultKeyToConfig.get('View').labelColStyle"
-            >
-              <a-input
-                v-model:value="referItem.View"
-                placeholder=">= 0"
-                :allowClear="true"
-              />
-            </a-form-item>
-            <a-form-item
-              label="Flags"
-              :label-col="defaultKeyToConfig.get('Flags').labelColStyle"
-            >
-              <span v-if="!referItem.Flags || referItem.Flags.length === 0"
-                >无约束
-              </span>
-              <a-tag v-else closable v-for="tag in referItem.Flags" :key="tag">
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="Delay"
-              :label-col="defaultKeyToConfig.get('Delay').labelColStyle"
-            >
-              <span v-if="!referItem.Delay || referItem.Delay.length === 0"
-                >无使用延迟
-              </span>
-              <a-tag
-                v-else
-                :closable="false"
-                v-for="tag in referItem.Delay"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="Stack"
-              :label-col="defaultKeyToConfig.get('Stack').labelColStyle"
-            >
-              <span v-if="!referItem.Stack || referItem.Stack.length === 0"
-                >不限制堆叠
-              </span>
-              <a-tag
-                v-else
-                :closable="false"
-                v-for="tag in referItem.Stack"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="NoUse"
-              :label-col="defaultKeyToConfig.get('NoUse').labelColStyle"
-            >
-              <span v-if="!referItem.NoUse || referItem.NoUse.length === 0"
-                >不限制使用
-              </span>
-              <a-tag
-                v-else
-                :closable="false"
-                v-for="tag in referItem.NoUse"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <a-form-item
-              label="Trade"
-              :label-col="defaultKeyToConfig.get('Trade').labelColStyle"
-            >
-              <span v-if="!referItem.Trade || referItem.Trade.length === 0"
-                >不限制物品移动
-              </span>
-              <a-tag
-                v-else
-                :closable="false"
-                v-for="tag in referItem.Trade"
-                :key="tag"
-              >
-                {{ tag }}
-              </a-tag>
-            </a-form-item>
-            <template #extra
-              ><setting-outlined @click="handleExpandClick"
-            /></template>
-          </a-collapse-panel>
-          <a-collapse-panel key="2" header="Script">
-            <a-form-item
-              label="Script"
-              :label-col="defaultKeyToConfig.get('Script').labelColStyle"
-            >
-              <a-textarea
-                v-model:value="referItem.Script"
-                :auto-size="{ minRows: 10 }"
-                style="white-space: pre-wrap"
-              />
-            </a-form-item>
-            <template #extra
-              ><setting-outlined @click="handleExpandClick"
-            /></template>
-          </a-collapse-panel>
-          <a-collapse-panel key="3" header="EquipScript">
-            <a-form-item
-              label="EquipScript"
-              :label-col="defaultKeyToConfig.get('EquipScript').labelColStyle"
-            >
-              <a-textarea
-                v-model:value="referItem.EquipScript"
-                :auto-size="{ minRows: 10 }"
-                style="white-space: pre-wrap"
-              />
-            </a-form-item>
-            <template #extra
-              ><setting-outlined @click="handleExpandClick"
-            /></template>
-          </a-collapse-panel>
-          <a-collapse-panel key="4" header="UnEquipScript">
-            <a-form-item
-              label="UnEquipScript"
-              :label-col="defaultKeyToConfig.get('UnEquipScript').labelColStyle"
-            >
-              <a-textarea
-                v-model:value="referItem.UnEquipScript"
-                :auto-size="{ minRows: 10 }"
-                style="white-space: pre-wrap"
-              />
-            </a-form-item>
-            <template #extra
-              ><setting-outlined @click="handleExpandClick"
-            /></template>
-          </a-collapse-panel>
-        </a-collapse>
-      </a-form>
+      <ItemDBForm
+        :tableType="'view'"
+        :formItemData="referItem"
+        :formItemLabelCol="defaultKeyToConfig"
+        :activeColKey="['1']"
+        :labelCol="labelCol"
+        :wrapperCol="wrapperCol"
+        @show-ref-modal="() => {}"
+        @tag-close="() => {}"
+        @on-create-by-this="() => {}"
+        @on-create="() => {}"
+        @on-submit="() => {}"
+        @on-reset="() => {}"
+      />
     </a-drawer>
   </a-drawer>
   <a-modal
@@ -1735,548 +575,20 @@
     :maskClosable="false"
     style="top: 25px"
   >
-    <a-form
-      class="item-db-form-combine-edit"
-      :ref="combineEditFormRef"
-      :model="combineEditItem"
-      :label-col="labelCol"
-      :wrapper-col="wrapperCol"
-      style="min-width: 720px"
-    >
-      <a-collapse
-        v-model:activeKey="activeCombineEditColKey"
-        expand-icon-position="left"
-      >
-        <a-collapse-panel key="1" header="Main Attribute">
-          <a-form-item label="ID">
-            <a-space :size="72">
-              <span>{{ combineEditItem.Id }}</span>
-            </a-space>
-          </a-form-item>
-          <a-row justify="start">
-            <a-col :span="12">
-              <a-form-item
-                class="short"
-                label="AegisName"
-                :label-col="
-                  combineEditKeyToConfig.get('AegisName').labelColStyle
-                "
-              >
-                <a-input
-                  v-model:value="combineEditItem.AegisName"
-                  placeholder="AegisName"
-                />
-              </a-form-item>
-            </a-col>
-            <a-col :span="12"
-              ><a-form-item
-                class="short flex-label"
-                label="Name"
-                :label-col="combineEditKeyToConfig.get('Name').labelColStyle"
-              >
-                <a-input
-                  v-model:value="combineEditItem.Name"
-                  placeholder="Name"
-                /> </a-form-item
-            ></a-col>
-          </a-row>
-          <a-row justify="start">
-            <a-col :span="12"
-              ><a-form-item
-                class="short"
-                label="Type"
-                :label-col="combineEditKeyToConfig.get('Type').labelColStyle"
-              >
-                <a-select
-                  v-model:value="combineEditItem.Type"
-                  show-search
-                  allowClear
-                  placeholder="Select item type"
-                  :options="combineEditItem['FormSetting']['Type']"
-                  :filter-option="filterOption"
-                ></a-select> </a-form-item
-            ></a-col>
-            <a-col :span="12"
-              ><a-form-item
-                class="short"
-                label="SubType"
-                :label-col="combineEditKeyToConfig.get('SubType').labelColStyle"
-              >
-                <a-select
-                  v-model:value="combineEditItem.SubType"
-                  show-search
-                  allowClear
-                  placeholder="Select item subtype"
-                  :options="combineEditItem['FormSetting']['SubType']"
-                  :filter-option="filterOption"
-                ></a-select> </a-form-item
-            ></a-col>
-          </a-row>
-          <a-row justify="start">
-            <a-col :span="8"
-              ><a-form-item
-                class="min-short"
-                label="Buy"
-                :label-col="combineEditKeyToConfig.get('Buy').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Buy"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-            <a-col :span="8"
-              ><a-form-item
-                class="min-short"
-                label="Sell"
-                :label-col="combineEditKeyToConfig.get('Sell').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Sell"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-            <a-col :span="8"
-              ><a-form-item
-                class="min-short"
-                label="Weight"
-                :label-col="combineEditKeyToConfig.get('Weight').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Weight"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-          </a-row>
-          <a-row justify="start">
-            <a-col :span="12"
-              ><a-form-item
-                class="min-short"
-                label="Attack"
-                :label-col="combineEditKeyToConfig.get('Attack').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Attack"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-            <a-col :span="12"
-              ><a-form-item
-                class="min-short"
-                label="MagicAttack"
-                :label-col="
-                  combineEditKeyToConfig.get('MagicAttack').labelColStyle
-                "
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.MagicAttack"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-          </a-row>
-
-          <a-form-item
-            class="min-short"
-            label="Defense"
-            :label-col="combineEditKeyToConfig.get('Defense').labelColStyle"
-          >
-            <a-input-number
-              v-model:value="combineEditItem.Defense"
-              placeholder=">= 0"
-              :allowClear="true"
-              :min="0"
-            />
-          </a-form-item>
-
-          <a-row justify="start">
-            <a-col :span="12"
-              ><a-form-item
-                class="min-short"
-                label="Range"
-                :label-col="combineEditKeyToConfig.get('Range').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Range"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-            <a-col :span="12"
-              ><a-form-item
-                class="min-short"
-                label="Slots"
-                :label-col="combineEditKeyToConfig.get('Slots').labelColStyle"
-              >
-                <a-input-number
-                  v-model:value="combineEditItem.Slots"
-                  placeholder=">= 0"
-                  :allowClear="true"
-                  :min="0"
-                /> </a-form-item
-            ></a-col>
-          </a-row>
-
-          <a-form-item
-            label="Jobs"
-            :label-col="combineEditKeyToConfig.get('Jobs').labelColStyle"
-          >
-            <span v-if="combineEditItem.Jobs_Comment === notEqualString">{{
-              combineEditItem.Jobs_Comment
-            }}</span>
-            <span
-              v-else-if="
-                !combineEditItem.Jobs || combineEditItem.Jobs.length === 0
-              "
-              >全职业 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Jobs"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Jobs')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Jobs')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="Classes"
-            :label-col="combineEditKeyToConfig.get('Classes').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.Classes || combineEditItem.Classes.length === 0
-              "
-              >全阶级 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Classes"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Classes')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Classes')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="Gender"
-            :label-col="combineEditKeyToConfig.get('Gender').labelColStyle"
-          >
-            <a-select
-              v-model:value="combineEditItem.Gender"
-              show-search
-              allowClear
-              placeholder="Select gender"
-              :options="combineEditItem['FormSetting']['Gender']"
-              :filter-option="filterOption"
-              style="width: 150px"
-            ></a-select>
-          </a-form-item>
-          <a-form-item
-            label="Locations"
-            :label-col="combineEditKeyToConfig.get('Locations').labelColStyle"
-          >
-            <span v-if="combineEditItem.Locations_Comment === notEqualString">{{
-              combineEditItem.Locations_Comment
-            }}</span>
-            <span
-              v-else-if="
-                !combineEditItem.Locations ||
-                combineEditItem.Locations.length === 0
-              "
-              >未设定位置 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Locations"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Locations')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Locations')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item label="EquipLevel">
-            <a-input-group compact>
-              <a-input
-                v-model:value="combineEditItem.EquipLevelMin"
-                style="width: 120px; text-align: center"
-                placeholder="EquipLevelMin"
-              />
-              <a-input
-                v-model:value="tval"
-                style="
-                  width: 30px;
-                  border-left: 0;
-                  pointer-events: none;
-                  background-color: #fff;
-                "
-                placeholder="~"
-                disabled
-              />
-              <a-input
-                v-model:value="combineEditItem.EquipLevelMax"
-                style="width: 120px; text-align: center; border-left: 0"
-                placeholder="EquipLevelMax"
-              />
-            </a-input-group>
-          </a-form-item>
-          <a-form-item
-            label="Refineable"
-            :label-col="combineEditKeyToConfig.get('Refineable').labelColStyle"
-          >
-            <a-switch v-model:checked="combineEditItem.Refineable">
-              <template #checkedChildren><CheckOutlined /></template>
-              <template #unCheckedChildren><CloseOutlined /></template>
-            </a-switch>
-          </a-form-item>
-          <a-form-item
-            class="min-short"
-            label="View"
-            :label-col="combineEditKeyToConfig.get('View').labelColStyle"
-          >
-            <a-input
-              v-model:value="combineEditItem.View"
-              placeholder=">= 0"
-              :allowClear="true"
-            />
-          </a-form-item>
-          <a-form-item
-            label="Flags"
-            :label-col="combineEditKeyToConfig.get('Flags').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.Flags || combineEditItem.Flags.length === 0
-              "
-              >无约束 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Flags"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Flags')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Flags')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="Delay"
-            :label-col="combineEditKeyToConfig.get('Delay').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.Delay || combineEditItem.Delay.length === 0
-              "
-              >无使用延迟 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Delay"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Delay')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Delay')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="Stack"
-            :label-col="combineEditKeyToConfig.get('Stack').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.Stack || combineEditItem.Stack.length === 0
-              "
-              >不限制堆叠 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Stack"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Stack')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Stack')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="NoUse"
-            :label-col="combineEditKeyToConfig.get('NoUse').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.NoUse || combineEditItem.NoUse.length === 0
-              "
-              >不限制使用 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.NoUse"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'NoUse')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'NoUse')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <a-form-item
-            label="Trade"
-            :label-col="combineEditKeyToConfig.get('Trade').labelColStyle"
-          >
-            <span
-              v-if="
-                !combineEditItem.Trade || combineEditItem.Trade.length === 0
-              "
-              >不限制物品移动 或
-            </span>
-            <a-tag
-              v-else
-              closable
-              v-for="tag in combineEditItem.Trade"
-              :key="tag"
-              @close="tagClose(tag, combineEditItem, 'Trade')"
-            >
-              {{ tag }}
-            </a-tag>
-            <a-button
-              type="dashed"
-              shape="circle"
-              size="small"
-              style="margin-left: +4px"
-              @click="showRefModal(combineEditItem, 'Trade')"
-            >
-              <template #icon><PlusOutlined /></template>
-            </a-button>
-          </a-form-item>
-          <template #extra
-            ><setting-outlined @click="handleExpandClick"
-          /></template>
-        </a-collapse-panel>
-        <a-collapse-panel key="2" header="Script">
-          <a-form-item
-            label="Script"
-            :label-col="combineEditKeyToConfig.get('Script').labelColStyle"
-          >
-            <a-textarea
-              v-model:value="combineEditItem.Script"
-              :auto-size="{ minRows: 10 }"
-              style="white-space: pre-wrap"
-            />
-          </a-form-item>
-          <template #extra
-            ><setting-outlined @click="handleExpandClick"
-          /></template>
-        </a-collapse-panel>
-        <a-collapse-panel key="3" header="EquipScript">
-          <a-form-item
-            label="EquipScript"
-            :label-col="combineEditKeyToConfig.get('EquipScript').labelColStyle"
-          >
-            <a-textarea
-              v-model:value="combineEditItem.EquipScript"
-              :auto-size="{ minRows: 10 }"
-              style="white-space: pre-wrap"
-            />
-          </a-form-item>
-          <template #extra
-            ><setting-outlined @click="handleExpandClick"
-          /></template>
-        </a-collapse-panel>
-        <a-collapse-panel key="4" header="UnEquipScript">
-          <a-form-item
-            label="UnEquipScript"
-            :label-col="
-              combineEditKeyToConfig.get('UnEquipScript').labelColStyle
-            "
-          >
-            <a-textarea
-              v-model:value="combineEditItem.UnEquipScript"
-              :auto-size="{ minRows: 10 }"
-              style="white-space: pre-wrap"
-            />
-          </a-form-item>
-          <template #extra
-            ><setting-outlined @click="handleExpandClick"
-          /></template>
-        </a-collapse-panel>
-      </a-collapse>
-    </a-form>
+    <ItemDBForm
+      :tableType="'combine-edit'"
+      :formItemData="combineEditItem"
+      :formItemLabelCol="combineEditKeyToConfig"
+      :activeColKey="['1']"
+      :labelCol="labelCol"
+      :wrapperCol="wrapperCol"
+      @show-ref-modal="showRefModal"
+      @tag-close="() => {}"
+      @on-create-by-this="() => {}"
+      @on-create="() => {}"
+      @on-submit="() => {}"
+      @on-reset="() => {}"
+    />
   </a-modal>
 </template>
 <script>
@@ -2310,6 +622,7 @@ import { useDraggable } from "@vueuse/core"
 import _ from "lodash"
 import pingyin from "js-pinyin"
 import ItemDBForm from "@/components/item/ItemDBForm.vue"
+import ItemDBTable from "@/components/item/ItemDBTable.vue"
 const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
@@ -2363,6 +676,7 @@ export default defineComponent({
     PlusCircleTwoTone,
     DownOutlined,
     ItemDBForm,
+    ItemDBTable,
   },
   setup() {
     const fileEncoding = ref("AUTO")
@@ -2374,11 +688,6 @@ export default defineComponent({
     ]
     const spinning = ref(false)
     const spinningTip = ref("正在加载中,请稍等...")
-    const tableLoading = ref({
-      delay: 500,
-      spinning: false,
-      tip: "数据交叉过多,处理中...",
-    })
     let settingPath = path.resolve(__dirname, `./config/item_db_settings.json`)
     const settings = reactive(
       JSON.parse(fs.readFileSync(settingPath).toString())
@@ -2929,7 +1238,7 @@ export default defineComponent({
       },
       {
         title: "Info",
-        width: 160,
+        width: 150,
         dataIndex: "Name",
         fixed: "left",
         resizable: true,
@@ -3000,66 +1309,6 @@ export default defineComponent({
       // },
     ]
 
-    const getItemComboDataSource = (item, index, indent, expanded) => {
-      const combos = []
-      if (itemComboDatas.length) {
-        for (let itemComboData of itemComboDatas) {
-          let ic = ItemComboCache[itemComboData.path]
-          if (!ic) continue
-          let { cache } = ic
-          let { AegisName } = item
-          if (cache.get(AegisName)) {
-            for (let combo of itemComboData.data) {
-              let { Combos } = combo
-              let arr = _.filter(
-                Combos,
-                (o) => o.Combo && o.Combo.includes(AegisName)
-              )
-              if (arr.length > 0) {
-                let obj = { Combos: arr }
-                if (combo["Script"] !== undefined) {
-                  obj["Script"] = combo["Script"]
-                }
-                if (combo["Clear"] !== undefined) {
-                  obj["Clear"] = combo["Clear"]
-                }
-                obj["MainItem"] = AegisName
-                if (expanded) {
-                  obj["Items"] = {}
-                  for (let itc of arr) {
-                    let { Combo } = itc
-                    for (let itemData of itemDatas) {
-                      if (itemData.data && Array.isArray(itemData.data)) {
-                        let _its = _.filter(itemData.data, (o) =>
-                          Combo.includes(o.AegisName)
-                        )
-                        for (let _it of _its) {
-                          let { Id, Name, AegisName } = _it
-                          if (Name && AegisName) {
-                            obj["Items"][AegisName] = { Id, Name }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-                combos.unshift(obj)
-              }
-            }
-          }
-        }
-      }
-      return combos
-    }
-
-    const itemComboRowExpandable = (item) => {
-      if (!["Armor", "Weapon", "Card", "ShadowGear"].includes(item.Type)) {
-        return false
-      }
-      const combos = getItemComboDataSource(item, 0, 0, false)
-      return combos.length > 0
-    }
-
     const onEditCombo = (e, combos, item, index, column) => {
       switch (e.key) {
         case "1":
@@ -3099,7 +1348,7 @@ export default defineComponent({
       },
       {
         title: "Info",
-        width: 160,
+        width: 150,
         dataIndex: "Name",
         fixed: "left",
         resizable: true,
@@ -3125,18 +1374,7 @@ export default defineComponent({
     const onSearchSelectChange = (changableRowKeys) => {
       searchSelectedRowKeys.value = changableRowKeys
     }
-    const searchRowSelection = computed(() => {
-      return {
-        selectedRowKeys: unref(searchSelectedRowKeys),
-        onChange: onSearchSelectChange,
-        hideDefaultSelections: true,
-        selections: [
-          Table.SELECTION_ALL,
-          Table.SELECTION_INVERT,
-          Table.SELECTION_NONE,
-        ],
-      }
-    })
+
     const searchHasSelected = computed(
       () => searchSelectedRowKeys.value.length > 1
     )
@@ -3226,7 +1464,10 @@ export default defineComponent({
         spinning.value = true
         spinningTip.value = "正在加载中,请稍等..."
         setTimeout(() => {
-          const data = readYamlSync(file.path, toRaw(fileEncoding.value))
+          const { data, encoding } = readYamlSync(
+            file.path,
+            toRaw(fileEncoding.value)
+          )
           if (!data) {
             message.error(`${file.name} 数据缺失`)
             reject()
@@ -3247,13 +1488,7 @@ export default defineComponent({
           let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
           try {
             let newAdd = []
-            parseItemDbYaml(
-              prefix,
-              file.path,
-              StoreData,
-              newAdd,
-              toRaw(fileEncoding.value)
-            )
+            parseItemDbYaml(prefix, file.path, StoreData, newAdd, encoding)
             resolve(newAdd)
           } catch (error) {
             message.error(
@@ -3286,7 +1521,7 @@ export default defineComponent({
       return false
     }
 
-    const ItemComboCache = reactive({})
+    const itemComboCache = reactive({})
 
     const loadItemCombo = async (file) => {
       try {
@@ -3303,7 +1538,7 @@ export default defineComponent({
             let target = itemComboDatas.find((ic) => ic.path === path)
             if (!target) return false
             let cache = new Map()
-            ItemComboCache[path] = { path, name, cache }
+            itemComboCache[path] = { path, name, cache }
             for (let combo of target.data) {
               let { Combos } = combo
               let flow = _.flow([(item) => _.map(item, "Combo"), _.flatten])
@@ -3670,6 +1905,7 @@ export default defineComponent({
         PathName: "",
         FullPath: "",
         DP: 0,
+        key: undefined,
       }
       for (let item of itemDatas) {
         if (item.data && Array.isArray(item.data)) {
@@ -3919,14 +2155,6 @@ export default defineComponent({
       onJoinViewTab(record)
     }
 
-    const rtCustomRow = (record) => {
-      return {
-        onClick: (event) => {
-          if (event && event.srcElement.nodeName === "A") return
-          onReplaceView(record)
-        },
-      }
-    }
     const onReplaceView = (record) => {
       let key = activeRightTabKey.value + record.Id
       let index = _.findIndex(
@@ -4230,6 +2458,7 @@ export default defineComponent({
         PathName: "",
         FullPath: "",
         DP: 0,
+        key: undefined,
       }
 
       for (let item of itemDatas) {
@@ -4576,7 +2805,6 @@ export default defineComponent({
       fileEncodingOptions,
       spinning,
       spinningTip,
-      tableLoading,
       settings,
       defaultKeyToConfig,
       showKeyToConfig,
@@ -4598,15 +2826,15 @@ export default defineComponent({
       activeRightSearchColKey,
       columns,
       itemComboInnerColumns,
-      getItemComboDataSource,
-      itemComboRowExpandable,
+      itemComboDatas,
+      itemComboCache,
       onEditCombo,
       selectedRowKeys,
       rowSelection,
       hasSelected,
       searchColumns,
       searchSelectedRowKeys,
-      searchRowSelection,
+      onSearchSelectChange,
       searchHasSelected,
       combineEdit,
       handleExpandClick,
@@ -4635,7 +2863,6 @@ export default defineComponent({
       itemToRecord,
       onJoinViewTab,
       onJoinViewTabBySearch,
-      rtCustomRow,
       onReplaceView,
       onReplaceViewBySearch,
       tagModalRef,
@@ -4692,7 +2919,6 @@ export default defineComponent({
   height: 100%;
 }
 .item-db-form,
-.item-db-form-refer,
 .item-db-form-combine-edit {
   max-width: 500px;
   .short {
@@ -4715,6 +2941,9 @@ export default defineComponent({
   flex: 0 0 100% !important;
   width: fit-content !important;
   max-width: 900px !important;
+}
+.view-database-tab :deep(.ant-tabs-nav-operations) {
+  background-color: rgb(255, 255, 255, 0.85);
 }
 </style>
 <style lang="scss">

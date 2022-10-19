@@ -900,6 +900,11 @@
       "zh-CN": "精炼"
     }
   },
+  "Gradable": {
+    "i18n": {
+      "zh-CN": "改造"
+    }
+  },
   "View": {
     "type": "number",
     "i18n": {

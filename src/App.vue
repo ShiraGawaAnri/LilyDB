@@ -7,22 +7,46 @@
       @breakpoint="onBreakpoint"
     >
       <div class="logo" />
-      <a-menu v-model:selectedKeys="selectedKeys" theme="dark" mode="inline">
+      <a-menu
+        v-model:selectedKeys="selectedKeys"
+        theme="dark"
+        mode="inline"
+        :inlineIndent="12"
+        v-model:openKeys="openKeys"
+      >
         <a-sub-menu key="itemdb-service">
           <template #icon>
-            <mail-outlined />
+            <more-outlined />
           </template>
           <template #title>物品数据相关</template>
-          <a-menu-item key="itemdb-server">
-            <user-outlined />
-            <span class="nav-text">服务端数据</span>
-            <router-link to="/item_db_server" />
-          </a-menu-item>
-          <a-menu-item key="itemdb-client">
-            <user-outlined />
-            <span class="nav-text">客户端(尚未实现)</span>
-            <router-link to="/item_db_client" />
-          </a-menu-item>
+          <a-sub-menu key="itemdb-server-service">
+            <template #icon>
+              <more-outlined />
+            </template>
+            <template #title>服务端数据</template>
+            <a-menu-item key="item_db">
+              <container-two-tone two-tone-color="#52c41a" />
+              <span class="nav-text">Item DB</span>
+              <router-link to="/server/item_db" />
+            </a-menu-item>
+            <a-menu-item key="item_combo_db">
+              <container-two-tone two-tone-color="#52c41a" />
+              <span class="nav-text">Combo(下个版本)</span>
+              <router-link to="/server/item_combo_db" />
+            </a-menu-item>
+          </a-sub-menu>
+          <!-- <a-sub-menu key="itemdb-client-service">
+            <template #icon>
+              <more-outlined />
+            </template>
+            <template #title>客户端数据</template>
+            <a-menu-item key="itemdb-client">
+              <container-two-tone />
+              <span class="nav-text">Iteminfo</span>
+              <router-link to="/client/iteminfo" />
+            </a-menu-item>
+          </a-sub-menu> -->
+
           <!-- <a-menu-item v-show="logined" key="account-logout">
             <a-icon type="logout" />
             <span v-trans>注销登入</span>
@@ -60,6 +84,8 @@ import {
   VideoCameraOutlined,
   UploadOutlined,
   MailOutlined,
+  MoreOutlined,
+  ContainerTwoTone,
 } from "@ant-design/icons-vue"
 import { defineComponent, ref } from "vue"
 
@@ -69,6 +95,8 @@ export default defineComponent({
     VideoCameraOutlined,
     UploadOutlined,
     MailOutlined,
+    MoreOutlined,
+    ContainerTwoTone,
   },
 
   setup() {
@@ -81,7 +109,8 @@ export default defineComponent({
     }
 
     return {
-      selectedKeys: ref(["4"]),
+      selectedKeys: ref(["itemdb-service", "itemdb-server-service", "item_db"]),
+      openKeys: ref(["itemdb-service", "itemdb-server-service", "item_db"]),
       onCollapse,
       onBreakpoint,
     }

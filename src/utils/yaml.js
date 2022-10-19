@@ -27,7 +27,7 @@ export function readYamlSync(path, encoding = "gbk") {
         break
     }
     let data = YAML.parse(buffer.toString())
-    return data
+    return { data, encoding }
   } catch (error) {
     message.error(`读取文件时失败${path},错误:${error}`, 15)
   }
@@ -42,8 +42,8 @@ export function saveYamlSync(path, object, encoding = "gbk") {
 }
 
 export function parseDbYaml(internal_path, map) {
-  const yaml = readYamlSync(internal_path)
-  const { Body, Footer } = yaml
+  const { data, encoding } = readYamlSync(internal_path)
+  const { Body, Footer } = data
   let Imports = []
   if (Footer != undefined) {
     Imports = Footer.Imports
@@ -67,14 +67,15 @@ export function parseDbYaml(internal_path, map) {
   })
 }
 
-export function parseDbYaml_ItemDb(
+export function parseItemDbYaml(
   prefix,
   internal_path,
   array,
+  newAdd,
   encoding = "gbk"
 ) {
-  const yaml = readYamlSync(internal_path, encoding)
-  const { Header, Body, Footer } = yaml
+  const { data } = readYamlSync(internal_path, encoding)
+  const { Header, Body, Footer } = data
   let Imports = []
   if (Footer != undefined) {
     Imports = Footer.Imports
@@ -96,6 +97,7 @@ export function parseDbYaml_ItemDb(
     item_db_info.path = internal_path
     item_db_info.name = name ? name.split(".")[0] : "ERROR!"
     array.unshift(item_db_info)
+    newAdd.push({ path: internal_path, name: name, count: Body.length })
   }
   if (Array.isArray(Body)) {
     item_db_info.data = [...Body]
@@ -114,10 +116,11 @@ export function parseDbYaml_ItemDb(
       break
     }
     new_prefix = st_arr.join("/")
-    parseDbYaml_ItemDb(
+    parseItemDbYaml(
       new_prefix,
       path.resolve(new_prefix, new_path),
       array,
+      newAdd,
       encoding
     )
   })

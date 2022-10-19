@@ -1,27 +1,46 @@
-import { createRouter, createWebHistory } from "vue-router"
-import HomeView from "../views/HomeView.vue"
+import {
+  createRouter,
+  createWebHistory,
+  createWebHashHistory,
+} from "vue-router"
 import ItemDBServer from "../views/ItemDBServerView.vue"
-import ItemDBClient from "../views/ItemDBClientView.vue"
 
 const routes = [
   {
     path: "/",
     name: "home",
-    redirect: "/item_db_server",
-    component: HomeView,
+    redirect: "/server",
   },
   {
-    path: "/item_db_server",
-    name: "item_db_server",
-    component: () => import("@/views/ItemDBServerView"),
-    meta: {
-      keepAlive: true,
-    },
+    path: "/server",
+    name: "itemdb_server",
+    children: [
+      {
+        path: "item_db",
+        name: "item_db",
+        component: ItemDBServer,
+        meta: {
+          keepAlive: true,
+        },
+      },
+      {
+        path: "item_combo_db",
+        name: "item_combo_db",
+        component: () => import("@/views/ItemComboDBView"),
+      },
+    ],
+    redirect: "/server/item_db",
   },
   {
-    path: "/item_db_client",
-    name: "item_db_client",
-    component: ItemDBClient,
+    path: "/client",
+    name: "itemdb_client",
+    children: [
+      {
+        path: "iteminfo",
+        name: "iteminfo",
+        component: () => import("@/views/ItemDBClientView"),
+      },
+    ],
   },
   {
     path: "/about",
@@ -46,7 +65,7 @@ const routes = [
 ]
 
 const router = createRouter({
-  history: createWebHistory(process.env.BASE_URL),
+  history: createWebHashHistory(process.env.BASE_URL),
   routes,
 })
 

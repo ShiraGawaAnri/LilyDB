@@ -14,8 +14,8 @@ protocol.registerSchemesAsPrivileged([
 async function createWindow() {
   // Create the browser window.
   const win = new BrowserWindow({
-    width: 800,
-    height: 600,
+    width: 1360,
+    height: 840,
     icon: path.join(__dirname, "icon.png"),
     webPreferences: {
       // Use pluginOptions.nodeIntegration, leave this alone
