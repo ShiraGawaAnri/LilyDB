@@ -177,7 +177,7 @@ export default {
     const searchRowSelection = computed(() => {
       return {
         selectedRowKeys: unref(searchSelectedRowKeys),
-        onChange: onSearchSelectChange,
+        onChange: onSelectChange,
         hideDefaultSelections: true,
         selections: [
           Table.SELECTION_ALL,
@@ -186,7 +186,7 @@ export default {
         ],
       }
     })
-    const onSearchSelectChange = (changableRowKeys) => {
+    const onSelectChange = (changableRowKeys) => {
       searchSelectedRowKeys.value = changableRowKeys
       context.emit("onSearchSelectChange", changableRowKeys)
     }
