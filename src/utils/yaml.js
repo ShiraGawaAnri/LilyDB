@@ -1,9 +1,11 @@
+import { computed } from "vue"
+import { useStore } from "vuex"
 import { message } from "ant-design-vue"
-import { begin } from "@/fork"
 import YAML from "yaml"
 import iconv from "iconv-lite"
 import _ from "lodash"
 import chardet from "chardet"
+
 const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
@@ -68,14 +70,18 @@ export function parseDbYaml(internal_path, map) {
 }
 
 export function parseItemDbYaml(
+  store,
+  moduleName,
   prefix,
   internal_path,
-  array,
   newAdd,
   encoding = "gbk"
 ) {
   const { data } = readYamlSync(internal_path, encoding)
   const { Header, Body, Footer } = data
+  let dataSource = computed(
+    () => store.getters[`${moduleName}/getAllDataSource`]
+  ).value
   let Imports = []
   if (Footer != undefined) {
     Imports = Footer.Imports
@@ -88,15 +94,15 @@ export function parseItemDbYaml(
     footer: Footer,
     data: new Map(),
   }
-  let index = _.findIndex(array, { path: internal_path })
+  let index = _.findIndex(dataSource, { path: internal_path })
   let name = internal_path.split("\\").pop()
   if (index > -1) {
-    item_db_info = array[index]
+    item_db_info = dataSource[index]
     item_db_info.data = []
   } else if (Array.isArray(Body)) {
     item_db_info.path = internal_path
     item_db_info.name = name ? name.split(".")[0] : "ERROR!"
-    array.unshift(item_db_info)
+    store.commit(`${moduleName}/addDataSource`, item_db_info)
     newAdd.push({ path: internal_path, name: name, count: Body.length })
   }
   if (Array.isArray(Body)) {
@@ -117,9 +123,10 @@ export function parseItemDbYaml(
     }
     new_prefix = st_arr.join("/")
     parseItemDbYaml(
+      store,
+      moduleName,
       new_prefix,
       path.resolve(new_prefix, new_path),
-      array,
       newAdd,
       encoding
     )

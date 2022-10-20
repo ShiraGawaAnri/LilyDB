@@ -12,7 +12,6 @@
           <a-space :size="[4, 6]">
             <a-upload
               accept=".yml"
-              v-model:file-list="fileList"
               :before-upload="loadItemDb"
               :showUploadList="false"
               action=""
@@ -24,7 +23,6 @@
             </a-upload>
             <a-upload
               accept=".yml"
-              v-model:file-list="fileList"
               :before-upload="loadItemCombo"
               :showUploadList="false"
               action=""
@@ -154,13 +152,11 @@
                   :tab="`${itemDataBase.name}`"
                 >
                   <ItemDBTable
-                    :rowSelection="null"
                     :columns="columns"
                     :dataSource="itemDataBase.data"
                     :rowKey="'Id'"
                     :innerColumns="itemComboInnerColumns"
                     :comboDataSource="itemComboDatas"
-                    :itemComboCache="itemComboCache"
                     @on-join-view-tab="onJoinViewTab"
                     @on-add-refer="onAddRefer"
                     @on-replace-view="onReplaceView"
@@ -202,7 +198,6 @@
                     :rowKey="'key'"
                     :innerColumns="itemComboInnerColumns"
                     :comboDataSource="itemComboDatas"
-                    :itemComboCache="itemComboCache"
                     @on-join-view-tab="onJoinViewTab"
                     @on-add-refer="onAddRefer"
                     @on-replace-view="onReplaceView"
@@ -222,6 +217,7 @@
     :wrap-style="{ overflow: 'hidden' }"
     @ok="handleTagRefOk"
     :afterClose="tagModalRefAfterClose"
+    style="min-width: 600px"
   >
     <a-select
       v-model:value="selectedTagItems"
@@ -229,6 +225,7 @@
       :placeholder="`Select your ${tagModalRef.Title}`"
       style="width: 100%"
       :options="tagModalRef.Source"
+      :filter-option="filterOptionWithEnumVal"
     ></a-select>
     <br />
     <br />
@@ -255,7 +252,7 @@
           size="small"
           style="width: 100%"
           :options="addon.options"
-          :filter-option="filterOption"
+          :filter-option="filterOptionWithEnumVal"
         ></a-select>
       </div>
     </a-space>
@@ -615,6 +612,7 @@ import {
   nextTick,
   unref,
 } from "vue"
+import { useStore } from "vuex"
 import { message, Upload, Table, notification } from "ant-design-vue"
 import { getFileType } from "@/utils"
 import { readYamlSync, saveYamlSync, parseItemDbYaml } from "@/utils/yaml"
@@ -679,6 +677,8 @@ export default defineComponent({
     ItemDBTable,
   },
   setup() {
+    const store = useStore()
+    const { state, getters } = store
     const fileEncoding = ref("AUTO")
     const fileEncodingOptions = [
       { value: "AUTO", label: "自动检测(默认-较慢)" },
@@ -984,6 +984,7 @@ export default defineComponent({
       EquipLevelMin: undefined,
       EquipLevelMax: undefined,
       Refineable: false,
+      Gradable: false,
       View: undefined,
       AliasName: "",
       Flags: [],
@@ -1027,7 +1028,7 @@ export default defineComponent({
       return { value, label, children }
     }
 
-    const getSettinsOption = (settings, settingName) => {
+    const getSettinsOption = (settings, settingName, showDetail = false) => {
       let result = []
       if (!settings || Object.keys(settings).length === 0) return result
       if (!settings[settingName] || !settings[settingName]["options"])
@@ -1042,11 +1043,20 @@ export default defineComponent({
         if (source[key]["i18n"] && source[key]["i18n"][_locale.value]) {
           label = source[key]["i18n"][_locale.value]
         }
+        let enum_val = source[key]["enum_val"]
         let res = {}
         res.value = value
         res.label = label
+        if (enum_val !== undefined) {
+          res.enum_val = enum_val
+        }
+        if (showDetail) {
+          res.label = `${res.label}(${res.value}${
+            res.enum_val !== undefined ? `,${res.enum_val}` : ""
+          })`
+        }
         if (type === "option") {
-          let cascad = getSettinsOption(source, key)
+          let cascad = getSettinsOption(source, key, showDetail)
           res.cascad = cascad
         }
         if (child && settings[child] && settings[child]["options"]) {
@@ -1077,18 +1087,28 @@ export default defineComponent({
       )
     }
 
-    const setViewTabFormSetting = (targetItem, targetViewTabContent) => {
+    const filterOptionWithEnumVal = (input, option) => {
+      let _n_val = Number(input)
+      if (Number.isNaN(_n_val)) {
+        return filterOption(input, option)
+      } else
+        return (
+          option.enum_val !== undefined &&
+          (option.enum_val === _n_val ||
+            `${option.enum_val}`.indexOf(input) === 0 ||
+            (_n_val & option.enum_val) > 0)
+        )
+    }
+
+    const setViewTabFormSetting = (targetItem) => {
       let optionsKeys = Object.keys(settings)
       for (let key of optionsKeys) {
         if (!settings[key] || settings[key]["type"] !== "option") continue
         let watchTo = settings[key]["watch"]
         if (!watchTo) {
-          targetViewTabContent["FormSetting"][key] = getSettinsOption(
-            settings,
-            key
-          )
+          targetItem["FormSetting"][key] = getSettinsOption(settings, key, true)
         } else {
-          targetViewTabContent["FormSetting"][key] = computed(() => {
+          targetItem["FormSetting"][key] = computed(() => {
             let result = []
             if (!settings[key]["options"]) return result
             let source = settings[key]["options"]
@@ -1125,23 +1145,219 @@ export default defineComponent({
                   : undefined
             }
           )
-          targetViewTabContent["Watches"].push(_watch)
+          targetItem["Watches"].push(_watch)
         }
       }
     }
-    const setViewTabKeyToConfig = (targetItem) => {
-      const KeyToConfig = reactive(toRaw(defaultKeyToConfig))
-      targetItem.KeyToConfig = KeyToConfig
+
+    setViewTabFormSetting(defaultViewTabContent)
+
+    ////=================加载相关
+    const loadDb = (file, validateHeader, moduleName) => {
+      return new Promise((resolve, reject) => {
+        const isYML = getFileType(file.name).toLowerCase() == "yml"
+        if (!isYML) {
+          message.error(`${file.name} 只能读取 yml 文件`)
+        }
+        spinning.value = true
+        spinningTip.value = "正在加载中,请稍等..."
+        setTimeout(() => {
+          const { data, encoding } = readYamlSync(
+            file.path,
+            toRaw(fileEncoding.value)
+          )
+          if (!data) {
+            message.error(`${file.name} 数据缺失`)
+            reject()
+            return
+          }
+          const { Header, Footer } = data
+
+          if (!data.Header || (!data.Body && !Footer)) {
+            message.error(`${file.name} 数据缺失`)
+            reject()
+            return
+          }
+          if (Header.Type !== validateHeader) {
+            message.error(`${file.name} Header中Type不是${validateHeader}`)
+            reject()
+            return
+          }
+          let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
+          try {
+            let newAdd = []
+            parseItemDbYaml(
+              store,
+              moduleName,
+              prefix,
+              file.path,
+              newAdd,
+              encoding
+            )
+            resolve(newAdd)
+          } catch (error) {
+            message.error(
+              `加载文件Prefix:${prefix},Path:${file.path}时,遇到预期外的错误${error},请上报给作者`,
+              30
+            )
+            reject(false)
+          }
+        }, 0)
+      })
     }
 
-    setViewTabFormSetting(defaultViewTabContent, defaultViewTabContent)
-    //setViewTabKeyToConfig(defaultViewTabContent)
+    const loadItemDb = async (file) => {
+      try {
+        const newAdd = await loadDb(file, "ITEM_DB", "itemDB")
+        if (Array.isArray(newAdd) && newAdd.length > 0) {
+          let sum = newAdd.reduce((prev, next) => {
+            return (prev && prev.count ? prev.count : 0) + next.count
+          }, 0)
+          message.success(
+            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个道具`
+          )
+        }
+        activeRightTabKey.value = itemDatas.length ? itemDatas[0].path : ""
+      } catch (reject) {
+        console.log(reject)
+      } finally {
+        spinning.value = false
+      }
+      return false
+    }
+    const loadItemCombo = async (file) => {
+      try {
+        const newAdd = await loadDb(file, "COMBO_DB", "itemComboDB")
+        if (Array.isArray(newAdd) && newAdd.length > 0) {
+          let sum = newAdd.reduce((prev, next) => {
+            return (prev && prev.count ? prev.count : 0) + next.count
+          }, 0)
+          message.success(
+            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个套装`
+          )
+          newAdd.forEach((each) => {
+            let { path, name } = each
+            let target = itemComboDatas.find((ic) => ic.path === path)
+            if (!target) return false
+            let cache = new Map()
+            for (let combo of target.data) {
+              let { Combos } = combo
+              let flow = _.flow([(item) => _.map(item, "Combo"), _.flatten])
+              let aegisNames = flow(Combos)
+              aegisNames.forEach((AegisName) => {
+                let val = cache.has(AegisName) ? cache.get(AegisName) : 0
+                cache.set(AegisName, ++val)
+              })
+            }
+            store.commit("itemComboDB/addCache", { path, name, cache })
+          })
+        }
+      } catch (reject) {
+        console.log(reject)
+      } finally {
+        spinning.value = false
+      }
+      return false
+    }
 
-    const itemDatas = reactive([])
-    const itemComboDatas = reactive([])
+    ////=================Item和Record互换
+    const copyFromRecord = (target, record) => {
+      for (let key of defaultKeys) {
+        let prop = record[key]
+        if (Array.isArray(prop)) {
+          target[key] = []
+        } else if (typeof prop === "object") {
+          target[key] = []
+          if (Object.keys(prop).length) {
+            for (let k2 in prop) {
+              if (prop[k2] === true) {
+                target[key].push(k2)
+              } else if (Number.isInteger(prop[k2])) {
+                target[key].push(`${k2}:${prop[k2]}`)
+              }
+            }
+          }
+        } else if (prop !== undefined) {
+          target[key] = prop
+        } else {
+          let _type = typeof target[key]
+          switch (_type) {
+            case "object":
+              if (Array.isArray(target[key])) {
+                target[key] = []
+              }
+              break
+            default:
+              target[key] = prop
+              break
+          }
+        }
+      }
+    }
+    const itemToRecord = (item) => {
+      let result = {}
+      for (let key of defaultKeys) {
+        if (Object.keys(item).includes(key)) {
+          let prop = item[key]
+          if (Array.isArray(prop)) {
+            result[key] = {}
+            for (let k2 of prop) {
+              if (k2.indexOf(":") > -1) {
+                let arr = k2.split(":")
+                if (Number.isInteger(Number(arr[1]))) {
+                  result[key][arr[0]] = Number(arr[1])
+                } else {
+                  result[key][arr[0]] = arr[1]
+                }
+              } else {
+                result[key][k2] = true
+              }
+            }
+          } else {
+            result[key] = prop
+          }
+        }
+      }
+      return result
+    }
+    const copyFromItem = (target, item) => {
+      for (let key in target) {
+        if (!defaultKeys.includes(key)) continue
+        target[key] = item[key]
+      }
+    }
+    const searchResultToRecord = (searchResult) => {
+      const { Id, FullPath } = searchResult
+      if (itemDatas.length === 0) return
+      let record = {}
+      for (let item of itemDatas) {
+        if (FullPath !== item.path) continue
+        let dp = 0
+        let index = _.findIndex(item.data, (o) => {
+          if (o.Id === Id) {
+            if (searchResult.DP === dp) {
+              return true
+            } else {
+              dp++
+              return false
+            }
+          }
+        })
+        if (index > -1) {
+          record = item.data[index]
+          break
+        }
+      }
+      return record
+    }
 
-    let viewTabContent = reactive([defaultViewTabContent])
+    const itemDatas = computed(() => getters["itemDB/getAllDataSource"]).value
+    const itemComboDatas = computed(
+      () => getters["itemComboDB/getAllDataSource"]
+    ).value
 
+    ////=================Tab相关
+    const viewTabContent = reactive([defaultViewTabContent])
     const viewTabMode = ref("top")
     const activeViewTabKey = ref(defaultViewTabContent.Key)
     const viewTabChange = (val) => {
@@ -1196,18 +1412,11 @@ export default defineComponent({
         activeViewTabKey.value = viewTabContent[_cindex].Key
       }
     }
-
     const activeColKey = ref(["1"])
-
-    const handleExpandClick = (event) => {
-      // If you don't want click extra trigger collapse, you can prevent this:
-      event.stopPropagation()
-    }
-
     const onTabEdit = (targetKey) => {
       viewTabRemove(targetKey)
     }
-
+    ////=================Table相关
     const activeRightTabKey = ref("")
     const activeRightSearchColKey = ref("3")
     const operationColums = [
@@ -1261,6 +1470,7 @@ export default defineComponent({
       ...operationColums,
     ])
 
+    ////=================Item Combo
     const itemComboInnerColumns = [
       {
         title: "Combo Items",
@@ -1309,35 +1519,7 @@ export default defineComponent({
       // },
     ]
 
-    const onEditCombo = (e, combos, item, index, column) => {
-      switch (e.key) {
-        case "1":
-          break
-      }
-      console.log(combos)
-      console.log(item)
-      console.log(index)
-      console.log(column)
-    }
-
-    const selectedRowKeys = ref([])
-    const onSelectChange = (changableRowKeys) => {
-      selectedRowKeys.value = changableRowKeys
-    }
-    const rowSelection = computed(() => {
-      return {
-        selectedRowKeys: unref(selectedRowKeys),
-        onChange: onSelectChange,
-        hideDefaultSelections: true,
-        selections: [
-          Table.SELECTION_ALL,
-          Table.SELECTION_INVERT,
-          Table.SELECTION_NONE,
-        ],
-      }
-    })
-    const hasSelected = computed(() => selectedRowKeys.value.length > 1)
-
+    ////=================搜索
     const searchColumns = [
       {
         title: "Id",
@@ -1374,210 +1556,62 @@ export default defineComponent({
     const onSearchSelectChange = (changableRowKeys) => {
       searchSelectedRowKeys.value = changableRowKeys
     }
-
     const searchHasSelected = computed(
       () => searchSelectedRowKeys.value.length > 1
     )
-    const notEqualString = "(不一致)"
-    const combineEditTargetItems = []
-    const combineEdit = (keys) => {
-      combineEditTargetItems.splice(0, combineEditTargetItems.length)
-      for (let key of keys) {
-        let _arr = key.split("|")
-        if (_arr.length !== 3) continue
-        let Id = Number(_arr[1])
-        let Path = _arr[0]
-        let DP = Number(_arr[2])
-        let index = _.findIndex(
-          viewTabContent,
-          (item) => item.Path === Path && item.Id === Id
-        )
-        if (index > -1) {
-          combineEditTargetItems.push(viewTabContent[index])
-        } else {
-          for (let itemData of itemDatas) {
-            if (Path != itemData.path) continue
-            let dp = 0
-            let index = _.findIndex(itemData.data, (o) => {
-              if (o.Id === Id) {
-                if (DP === dp) {
-                  return true
-                } else {
-                  dp++
-                  return false
-                }
-              }
-            })
-            if (index > -1) {
-              const item = Object.assign({}, defaultViewTabContent)
-              copyFromRecord(item, itemData.data[index])
-              item.Path = Path
-              combineEditTargetItems.push(item)
-              break
-            }
-          }
+
+    const searchItemFormRef = ref()
+    const searchItem = reactive({})
+    {
+      let optionsKeys = Object.keys(settings)
+      for (let key of optionsKeys) {
+        if (settings[key]["noConditionSearch"] === true) continue
+        if (settings[key]["watch"] !== undefined) continue
+        let type = settings[key]["type"]
+        searchItem[key] = {}
+        searchItem[key]["key"] = key
+        searchItem[key]["type"] = type
+        searchItem[key]["prop"] = settings[key]["prop"]
+        searchItem[key]["hasChild"] = settings[key]["hasChild"]
+        searchItem[key]["watch"] = settings[key]["watch"]
+        switch (type) {
+          case "string":
+            break
+          case "number":
+            break
+          case "option":
+            searchItem[key]["options"] = getSettinsOption(settings, key)
+            searchItem[key].val = []
+            searchItem[key].include = "all"
+            break
+          default:
+            break
         }
       }
-      if (combineEditTargetItems.length < 2) return
-      combineEditModalVisible.value = true
-      for (let key of defaultKeys) {
-        if (key === "Id") {
-          combineEditItem[key] = "(拒绝修改)"
-        } else {
-          let eo = {}
-          eo[key] = combineEditTargetItems[0][key]
-          let isEqual = _.every(combineEditTargetItems, eo)
-          if (isEqual) {
-            combineEditItem[key] = combineEditTargetItems[0][key]
-          } else {
-            switch (settings[key]["type"]) {
-              case "option":
-                if (settings[key]["prop"] === "multiple") {
-                  combineEditItem[`${key}_Comment`] = notEqualString
-                  combineEditItem.SourceData[`${key}_Comment`] =
-                    combineEditItem[`${key}_Comment`]
-                } else {
-                  combineEditItem[key] = notEqualString
-                }
-                break
-              default:
-                combineEditItem[key] = notEqualString
-                break
-            }
-          }
-        }
-        combineEditItem.SourceData[key] = combineEditItem[key]
-      }
-      checkCombinEditDiff(combineEditItem)
+    }
+    const handleSearchTagChange = (key, tag, checked) => {
+      const item = searchItem[key]
+      const nextSelectedTags = checked
+        ? [...item.val, tag.value]
+        : item.val.filter((t) => t !== tag.value)
+      searchItem[key].val = nextSelectedTags
+    }
+
+    const onResetSearchVal = (attr) => {
+      attr.compare = undefined
+      attr.val = undefined
     }
 
     const activeRightColKey = ref("1")
-
-    const fileList = ref([])
-
-    const loadDb = (file, CheckHeader, StoreData) => {
-      return new Promise((resolve, reject) => {
-        const isYML = getFileType(file.name).toLowerCase() == "yml"
-        if (!isYML) {
-          message.error(`${file.name} 只能读取 yml 文件`)
-        }
-        spinning.value = true
-        spinningTip.value = "正在加载中,请稍等..."
-        setTimeout(() => {
-          const { data, encoding } = readYamlSync(
-            file.path,
-            toRaw(fileEncoding.value)
-          )
-          if (!data) {
-            message.error(`${file.name} 数据缺失`)
-            reject()
-            return
-          }
-          const { Header, Footer } = data
-
-          if (!data.Header || (!data.Body && !Footer)) {
-            message.error(`${file.name} 数据缺失`)
-            reject()
-            return
-          }
-          if (Header.Type !== CheckHeader) {
-            message.error(`${file.name} Header中Type不是${CheckHeader}`)
-            reject()
-            return
-          }
-          let prefix = file.path.replace(file.name, "").replaceAll("\\", "/")
-          try {
-            let newAdd = []
-            parseItemDbYaml(prefix, file.path, StoreData, newAdd, encoding)
-            resolve(newAdd)
-          } catch (error) {
-            message.error(
-              `加载文件Prefix:${prefix},Path:${file.path}时,遇到预期外的错误${error},请上报给作者`,
-              30
-            )
-            reject(false)
-          }
-        }, 100)
-      })
-    }
-
-    const loadItemDb = async (file) => {
-      try {
-        const newAdd = await loadDb(file, "ITEM_DB", itemDatas)
-        if (Array.isArray(newAdd) && newAdd.length > 0) {
-          let sum = newAdd.reduce((prev, next) => {
-            return (prev && prev.count ? prev.count : 0) + next.count
-          }, 0)
-          message.success(
-            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个道具`
-          )
-        }
-        activeRightTabKey.value = itemDatas.length ? itemDatas[0].path : ""
-      } catch (reject) {
-        console.log(reject)
-      } finally {
-        spinning.value = false
-      }
-      return false
-    }
-
-    const itemComboCache = reactive({})
-
-    const loadItemCombo = async (file) => {
-      try {
-        const newAdd = await loadDb(file, "COMBO_DB", itemComboDatas)
-        if (Array.isArray(newAdd) && newAdd.length > 0) {
-          let sum = newAdd.reduce((prev, next) => {
-            return (prev && prev.count ? prev.count : 0) + next.count
-          }, 0)
-          message.success(
-            `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个套装`
-          )
-          newAdd.forEach((each) => {
-            let { path, name } = each
-            let target = itemComboDatas.find((ic) => ic.path === path)
-            if (!target) return false
-            let cache = new Map()
-            itemComboCache[path] = { path, name, cache }
-            for (let combo of target.data) {
-              let { Combos } = combo
-              let flow = _.flow([(item) => _.map(item, "Combo"), _.flatten])
-              let aegisNames = flow(Combos)
-              aegisNames.forEach((AegisName) => {
-                let val = cache.has(AegisName) ? cache.get(AegisName) : 0
-                cache.set(AegisName, ++val)
-              })
-            }
-          })
-          // if (columns.findIndex((a) => a.dataIndex === "Combos") === -1) {
-          //   let _index = columns.findIndex((a) => a.dataIndex === "Name")
-          //   if (_index > -1) {
-          //     columns.splice(_index + 1, 0, {
-          //       title: "Combos",
-          //       width: 120,
-          //       dataIndex: "Combos",
-          //       customRender: ({ text, record, index, column }) => {
-          //         return "10"
-          //       },
-          //     })
-          //   }
-          // }
-        }
-      } catch (reject) {
-        console.log(reject)
-      } finally {
-        spinning.value = false
-      }
-      return false
-    }
 
     const formRef = ref()
     const createFormRef = ref()
     const createNewItem = reactive({})
     Object.assign(createNewItem, toRaw(defaultViewTabContent))
-
+    const tagClose = (removeTag, item, tag) => {
+      item[tag] = item[tag].filter((i) => i != removeTag)
+    }
     const itemModalVisible = ref(false)
-
     const itemModalRefAfterClose = () => {}
     const onCreateByThis = (item) => {
       copyFromItem(createNewItem, item)
@@ -1870,12 +1904,6 @@ export default defineComponent({
         },
       },
     }
-    const labelCol = reactive({
-      class: "item-form",
-      style: {
-        width: "100px",
-      },
-    })
 
     const searchValue = ref()
     const lastSearched = reactive([])
@@ -1965,101 +1993,200 @@ export default defineComponent({
       activeRightSearchColKey.value = "3"
     }
 
-    const tagClose = (removeTag, item, tag) => {
-      item[tag] = item[tag].filter((i) => i != removeTag)
-    }
-
-    const searchResultToRecord = (searchResult) => {
-      const { Id, FullPath } = searchResult
-      if (itemDatas.length === 0) return
-      let record = {}
-      for (let item of itemDatas) {
-        if (FullPath !== item.path) continue
-        let dp = 0
-        let index = _.findIndex(item.data, (o) => {
-          if (o.Id === Id) {
-            if (searchResult.DP === dp) {
-              return true
-            } else {
-              dp++
-              return false
-            }
-          }
+    const onConditionSearch = () => {
+      drawVisible.value = false
+      if (!itemDatas || itemDatas.length === 0) return
+      spinning.value = true
+      spinningTip.value = "正在搜索中,请稍等..."
+      let keys = Object.keys(searchItem).filter(
+        (key) =>
+          searchItem[key].val !== undefined &&
+          (Number.isInteger(searchItem[key].val)
+            ? searchItem[key].compare !== undefined
+            : true) &&
+          (Array.isArray(searchItem[key].val)
+            ? searchItem[key].val.length
+            : true) &&
+          (settings[key]["type"] === undefined ? searchItem[key].val : true)
+      )
+      let _val = keys
+        .map((o) => {
+          let _r = {}
+          _r[o] = searchItem[o].val ? searchItem[o].val.toString() : ""
+          return `${o}${
+            searchItem[o].val
+              ? (searchItem[o].compare ? searchItem[o].compare : ":") +
+                (searchItem[o].include ? "[" : "") +
+                searchItem[o].val.toString() +
+                (searchItem[o].include
+                  ? "] " + searchItem[o].include.toUpperCase()
+                  : "")
+              : ""
+          }`
         })
-        if (index > -1) {
-          record = item.data[index]
-          break
-        }
+        .toString()
+      let now = new Date()
+      const searchResult = {
+        count: 0,
+        val: _val,
+        date: `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`,
+        results: [],
       }
-      return record
-    }
+      const defaultObj = {
+        Id: undefined,
+        Name: "",
+        PathName: "",
+        FullPath: "",
+        DP: 0,
+        key: undefined,
+      }
 
-    const copyFromRecord = (target, record) => {
-      for (let key of defaultKeys) {
-        let prop = record[key]
-        if (Array.isArray(prop)) {
-          target[key] = []
-        } else if (typeof prop === "object") {
-          target[key] = []
-          if (Object.keys(prop).length) {
-            for (let k2 in prop) {
-              if (prop[k2] === true) {
-                target[key].push(k2)
-              } else if (Number.isInteger(prop[k2])) {
-                target[key].push(`${k2}:${prop[k2]}`)
+      for (let item of itemDatas) {
+        if (item.data && Array.isArray(item.data)) {
+          let duplicateCheck = new Map()
+          for (let i = 0; i < item.data.length; i++) {
+            let flag = 1
+            let t_data = item.data[i]
+            for (let key of keys) {
+              let type = settings[key]["type"]
+              let compare = searchItem[key].compare
+              let include = searchItem[key].include
+              let val = searchItem[key].val
+              let child = settings[key]["hasChild"]
+              let prop = settings[key]["prop"]
+              switch (type) {
+                case "number":
+                  {
+                    switch (compare) {
+                      case ">=":
+                        flag &= t_data[key] >= val ? 1 : 0
+                        break
+                      case "<=":
+                        flag &= t_data[key] <= val ? 1 : 0
+                        break
+                      case "=":
+                        flag &= t_data[key] === val ? 1 : 0
+                        break
+                    }
+                  }
+                  break
+                case "string":
+                case "text-string":
+                  switch (key) {
+                    case "Name":
+                      if (val !== undefined && val !== "") {
+                        let _Name = "" + t_data.Name
+                        let _val = val.toLowerCase()
+                        let founds = []
+                        founds.push(_Name.indexOf(val))
+                        let full_p = pingyin.getFullChars(_Name)
+                        let firts_p = pingyin.getCamelChars(_Name)
+                        if (full_p.toLowerCase() !== _Name.toLowerCase()) {
+                          let _v =
+                            full_p.indexOf(_val) > -1 ||
+                            firts_p.indexOf(_val) > -1
+                              ? 0
+                              : -1
+                          founds.push(_v)
+                        }
+                        flag &= founds.includes(0) ? 1 : 0
+                      }
+                      break
+                    default:
+                      flag &=
+                        t_data[key] !== undefined &&
+                        t_data[key].indexOf(val) > -1
+                          ? 1
+                          : 0
+                      break
+                  }
+
+                  break
+                case "option":
+                  if (prop === "single") {
+                    flag &=
+                      t_data[key] !== undefined && val.indexOf(t_data[key]) > -1
+                        ? 1
+                        : 0
+                    if (child && val.length > 1) {
+                      flag &=
+                        t_data[key] !== undefined &&
+                        val.indexOf(t_data[child]) > -1
+                          ? 1
+                          : 0
+                    }
+                  } else if (prop === "multiple") {
+                    switch (include) {
+                      case "all":
+                        flag &=
+                          t_data[key] !== undefined &&
+                          _.intersection(val, Object.keys(t_data[key]))
+                            .length >= val.length
+                            ? 1
+                            : 0
+                        break
+                      case "one_of_all":
+                        flag &=
+                          t_data[key] !== undefined &&
+                          _.intersection(val, Object.keys(t_data[key]))
+                            .length >= 1
+                            ? 1
+                            : 0
+                        break
+                      case "not_of_one":
+                        flag &=
+                          t_data[key] !== undefined &&
+                          _.intersection(val, Object.keys(t_data[key]))
+                            .length >= 1
+                            ? 0
+                            : 1
+                        break
+                      case "equal_all":
+                        {
+                          let _v = 0
+                          flag &=
+                            t_data[key] !== undefined &&
+                            (_v = _.intersection(
+                              val,
+                              Object.keys(t_data[key])
+                            ).length) &&
+                            _v === val.length &&
+                            _v === Object.keys(t_data[key])
+                        }
+                        break
+                    }
+                  }
+                  break
+                default:
+                  flag &= t_data[key] === true ? 1 : 0
+                  break
               }
             }
-          }
-        } else if (prop !== undefined) {
-          target[key] = prop
-        } else {
-          let _type = typeof target[key]
-          switch (_type) {
-            case "object":
-              if (Array.isArray(target[key])) {
-                target[key] = []
-              }
-              break
-            default:
-              target[key] = prop
-              break
-          }
-        }
-      }
-    }
-
-    const itemToRecord = (item) => {
-      let result = {}
-      for (let key of defaultKeys) {
-        if (Object.keys(item).includes(key)) {
-          let prop = item[key]
-          if (Array.isArray(prop)) {
-            result[key] = {}
-            for (let k2 of prop) {
-              if (k2.indexOf(":") > -1) {
-                let arr = k2.split(":")
-                if (Number.isInteger(Number(arr[1]))) {
-                  result[key][arr[0]] = Number(arr[1])
-                } else {
-                  result[key][arr[0]] = arr[1]
-                }
-              } else {
-                result[key][k2] = true
-              }
+            if (!flag) continue
+            let obj = Object.assign({}, defaultObj)
+            for (let key of defaultKeys) {
+              obj[key] = t_data[key]
             }
-          } else {
-            result[key] = prop
+            obj.PathName = item.name
+            obj.FullPath = item.path
+            if (duplicateCheck.has(obj.Id)) {
+              obj.DP = duplicateCheck.get(obj.Id) + 1
+            }
+            obj.key = `${item.path}|${obj.Id}|${obj.DP}`
+            duplicateCheck.set(obj.Id, obj.DP)
+            searchResult.count += 1
+            searchResult.results.push(obj)
           }
         }
       }
-      return result
-    }
-
-    const copyFromItem = (target, item) => {
-      for (let key in target) {
-        if (!defaultKeys.includes(key)) continue
-        target[key] = item[key]
+      searchHistory.unshift(searchResult)
+      if (searchHistory.length >= 6) {
+        searchHistory.pop()
       }
+      message.success(`本次查找已找到${searchResult.count}个结果`)
+      activeRightColKey.value = "2"
+      activeRightSearchColKey.value = "3"
+      spinning.value = false
     }
 
     const onJoinViewTab = (record) => {
@@ -2086,7 +2213,7 @@ export default defineComponent({
       obj.FormReset = false
       obj.Watches = []
       obj.DefaultTab = false
-      setViewTabFormSetting(obj, obj)
+      setViewTabFormSetting(obj)
       let _t = viewTabContent.shift()
       viewTabContent.unshift(obj)
       viewTabContent.unshift(_t)
@@ -2123,30 +2250,6 @@ export default defineComponent({
         }
       })
       obj.Watches.push(_watch)
-    }
-
-    const diffChangeCount = (item) => {
-      let count = 0
-      for (let key of defaultKeys) {
-        let typeInfo = typeof item[key]
-        let diff = false
-        switch (typeInfo) {
-          case "object":
-            diff =
-              JSON.stringify(item[key]) !== JSON.stringify(item.SourceData[key])
-            break
-          default:
-            diff =
-              item.SourceData[key] === undefined
-                ? !(item[key] === "" || item[key] === undefined)
-                : item[key] !== item.SourceData[key]
-            break
-        }
-        if (diff) {
-          count++
-        }
-      }
-      return count
     }
 
     const onJoinViewTabBySearch = (searchResult) => {
@@ -2186,13 +2289,37 @@ export default defineComponent({
       viewTabContent[index].FormSetting = {}
       viewTabContent[index].FormReset = false
       viewTabContent[index].Watches = []
-      setViewTabFormSetting(viewTabContent[index], viewTabContent[index])
+      setViewTabFormSetting(viewTabContent[index])
       activeViewTabKey.value = viewTabContent[index].Key
     }
     const onReplaceViewBySearch = (searchResult) => {
       const record = searchResultToRecord(searchResult)
       if (!record || Object.keys(record).length === 0) return
       onReplaceView(record)
+    }
+
+    const diffChangeCount = (item) => {
+      let count = 0
+      for (let key of defaultKeys) {
+        let typeInfo = typeof item[key]
+        let diff = false
+        switch (typeInfo) {
+          case "object":
+            diff =
+              JSON.stringify(item[key]) !== JSON.stringify(item.SourceData[key])
+            break
+          default:
+            diff =
+              item.SourceData[key] === undefined
+                ? !(item[key] === "" || item[key] === undefined)
+                : item[key] !== item.SourceData[key]
+            break
+        }
+        if (diff) {
+          count++
+        }
+      }
+      return count
     }
 
     const selectedTagItems = ref([])
@@ -2407,281 +2534,79 @@ export default defineComponent({
       }
     })
 
-    const drawVisible = ref(false)
-
-    const showDrawer = () => {
-      drawVisible.value = true
-    }
-
-    const onConditionSearch = () => {
-      drawVisible.value = false
-      if (!itemDatas || itemDatas.length === 0) return
-      spinning.value = true
-      spinningTip.value = "正在搜索中,请稍等..."
-      let keys = Object.keys(searchItem).filter(
-        (key) =>
-          searchItem[key].val !== undefined &&
-          (Number.isInteger(searchItem[key].val)
-            ? searchItem[key].compare !== undefined
-            : true) &&
-          (Array.isArray(searchItem[key].val)
-            ? searchItem[key].val.length
-            : true) &&
-          (settings[key]["type"] === undefined ? searchItem[key].val : true)
-      )
-      let _val = keys
-        .map((o) => {
-          let _r = {}
-          _r[o] = searchItem[o].val ? searchItem[o].val.toString() : ""
-          return `${o}${
-            searchItem[o].val
-              ? (searchItem[o].compare ? searchItem[o].compare : ":") +
-                (searchItem[o].include ? "[" : "") +
-                searchItem[o].val.toString() +
-                (searchItem[o].include
-                  ? "] " + searchItem[o].include.toUpperCase()
-                  : "")
-              : ""
-          }`
-        })
-        .toString()
-      let now = new Date()
-      const searchResult = {
-        count: 0,
-        val: _val,
-        date: `${now.toLocaleDateString()} ${now.toLocaleTimeString()}`,
-        results: [],
-      }
-      const defaultObj = {
-        Id: undefined,
-        Name: "",
-        PathName: "",
-        FullPath: "",
-        DP: 0,
-        key: undefined,
-      }
-
-      for (let item of itemDatas) {
-        if (item.data && Array.isArray(item.data)) {
-          let duplicateCheck = new Map()
-          for (let i = 0; i < item.data.length; i++) {
-            let flag = 1
-            let t_data = item.data[i]
-            for (let key of keys) {
-              let type = settings[key]["type"]
-              let compare = searchItem[key].compare
-              let include = searchItem[key].include
-              let val = searchItem[key].val
-              let child = settings[key]["hasChild"]
-              let prop = settings[key]["prop"]
-              switch (type) {
-                case "number":
-                  {
-                    switch (compare) {
-                      case ">=":
-                        flag &= t_data[key] >= val ? 1 : 0
-                        break
-                      case "<=":
-                        flag &= t_data[key] <= val ? 1 : 0
-                        break
-                      case "=":
-                        flag &= t_data[key] === val ? 1 : 0
-                        break
-                    }
-                  }
-                  break
-                case "string":
-                case "text-string":
-                  switch (key) {
-                    case "Name":
-                      if (val !== undefined && val !== "") {
-                        let _Name = "" + t_data.Name
-                        let _val = val.toLowerCase()
-                        let founds = []
-                        founds.push(_Name.indexOf(val))
-                        let full_p = pingyin.getFullChars(_Name)
-                        let firts_p = pingyin.getCamelChars(_Name)
-                        if (full_p.toLowerCase() !== _Name.toLowerCase()) {
-                          let _v =
-                            full_p.indexOf(_val) > -1 ||
-                            firts_p.indexOf(_val) > -1
-                              ? 0
-                              : -1
-                          founds.push(_v)
-                        }
-                        flag &= founds.includes(0) ? 1 : 0
-                      }
-                      break
-                    default:
-                      flag &=
-                        t_data[key] !== undefined &&
-                        t_data[key].indexOf(val) > -1
-                          ? 1
-                          : 0
-                      break
-                  }
-
-                  break
-                case "option":
-                  if (prop === "single") {
-                    flag &=
-                      t_data[key] !== undefined && val.indexOf(t_data[key]) > -1
-                        ? 1
-                        : 0
-                    if (child && val.length > 1) {
-                      flag &=
-                        t_data[key] !== undefined &&
-                        val.indexOf(t_data[child]) > -1
-                          ? 1
-                          : 0
-                    }
-                  } else if (prop === "multiple") {
-                    switch (include) {
-                      case "all":
-                        flag &=
-                          t_data[key] !== undefined &&
-                          _.intersection(val, Object.keys(t_data[key]))
-                            .length >= val.length
-                            ? 1
-                            : 0
-                        break
-                      case "one_of_all":
-                        flag &=
-                          t_data[key] !== undefined &&
-                          _.intersection(val, Object.keys(t_data[key]))
-                            .length >= 1
-                            ? 1
-                            : 0
-                        break
-                      case "not_of_one":
-                        flag &=
-                          t_data[key] !== undefined &&
-                          _.intersection(val, Object.keys(t_data[key]))
-                            .length >= 1
-                            ? 0
-                            : 1
-                        break
-                      case "equal_all":
-                        {
-                          let _v = 0
-                          flag &=
-                            t_data[key] !== undefined &&
-                            (_v = _.intersection(
-                              val,
-                              Object.keys(t_data[key])
-                            ).length) &&
-                            _v === val.length &&
-                            _v === Object.keys(t_data[key])
-                        }
-                        break
-                    }
-                  }
-                  break
-                default:
-                  flag &= t_data[key] === true ? 1 : 0
-                  break
+    ////=================批量编辑
+    const notEqualString = "(不一致)"
+    const combineEditTargetItems = []
+    const combineEdit = (keys) => {
+      combineEditTargetItems.splice(0, combineEditTargetItems.length)
+      for (let key of keys) {
+        let _arr = key.split("|")
+        if (_arr.length !== 3) continue
+        let Id = Number(_arr[1])
+        let Path = _arr[0]
+        let DP = Number(_arr[2])
+        let index = _.findIndex(
+          viewTabContent,
+          (item) => item.Path === Path && item.Id === Id
+        )
+        if (index > -1) {
+          combineEditTargetItems.push(viewTabContent[index])
+        } else {
+          for (let itemData of itemDatas) {
+            if (Path != itemData.path) continue
+            let dp = 0
+            let index = _.findIndex(itemData.data, (o) => {
+              if (o.Id === Id) {
+                if (DP === dp) {
+                  return true
+                } else {
+                  dp++
+                  return false
+                }
               }
+            })
+            if (index > -1) {
+              const item = Object.assign({}, defaultViewTabContent)
+              copyFromRecord(item, itemData.data[index])
+              item.Path = Path
+              combineEditTargetItems.push(item)
+              break
             }
-            if (!flag) continue
-            let obj = Object.assign({}, defaultObj)
-            for (let key of defaultKeys) {
-              obj[key] = t_data[key]
-            }
-            obj.PathName = item.name
-            obj.FullPath = item.path
-            if (duplicateCheck.has(obj.Id)) {
-              obj.DP = duplicateCheck.get(obj.Id) + 1
-            }
-            obj.key = `${item.path}|${obj.Id}|${obj.DP}`
-            duplicateCheck.set(obj.Id, obj.DP)
-            searchResult.count += 1
-            searchResult.results.push(obj)
           }
         }
       }
-      searchHistory.unshift(searchResult)
-      if (searchHistory.length >= 6) {
-        searchHistory.pop()
-      }
-      message.success(`本次查找已找到${searchResult.count}个结果`)
-      activeRightColKey.value = "2"
-      activeRightSearchColKey.value = "3"
-      spinning.value = false
-    }
-
-    const onDrawClose = () => {
-      drawVisible.value = false
-    }
-
-    const referVisible = ref(false)
-    const childrenReferVisible = ref(false)
-    const showReferDrawer = () => {
-      referVisible.value = true
-    }
-    const closeReferDrawer = () => {
-      referVisible.value = false
-    }
-    const formRefRefer = ref()
-    const referItem = reactive(toRaw(defaultAttribute))
-    Object.assign(referItem, defaultViewTabContent)
-    setViewTabFormSetting(referItem, referItem)
-    const referList = reactive([])
-    const onRemoveAllRefer = () => {
-      referList.splice(0, referList.length)
-    }
-    const showReferChildrenDrawer = (item) => {
-      childrenReferVisible.value = true
-      copyFromItem(referItem, item)
-    }
-    const onRemoveThisRefer = (item) => {
-      let index = _.findIndex(referList, { Key: item.Key })
-      if (index > -1) {
-        referList.splice(index, 1)
-      }
-    }
-
-    const searchItemFormRef = ref()
-    const searchItem = reactive({})
-    {
-      let optionsKeys = Object.keys(settings)
-      for (let key of optionsKeys) {
-        if (settings[key]["noConditionSearch"] === true) continue
-        if (settings[key]["watch"] !== undefined) continue
-        let type = settings[key]["type"]
-        searchItem[key] = {}
-        searchItem[key]["key"] = key
-        searchItem[key]["type"] = type
-        searchItem[key]["prop"] = settings[key]["prop"]
-        searchItem[key]["hasChild"] = settings[key]["hasChild"]
-        searchItem[key]["watch"] = settings[key]["watch"]
-        switch (type) {
-          case "string":
-            break
-          case "number":
-            break
-          case "option":
-            searchItem[key]["options"] = getSettinsOption(settings, key)
-            searchItem[key].val = []
-            searchItem[key].include = "all"
-            break
-          default:
-            break
+      if (combineEditTargetItems.length < 2) return
+      combineEditModalVisible.value = true
+      for (let key of defaultKeys) {
+        if (key === "Id") {
+          combineEditItem[key] = "(拒绝修改)"
+        } else {
+          let eo = {}
+          eo[key] = combineEditTargetItems[0][key]
+          let isEqual = _.every(combineEditTargetItems, eo)
+          if (isEqual) {
+            combineEditItem[key] = combineEditTargetItems[0][key]
+          } else {
+            switch (settings[key]["type"]) {
+              case "option":
+                if (settings[key]["prop"] === "multiple") {
+                  combineEditItem[`${key}_Comment`] = notEqualString
+                  combineEditItem.SourceData[`${key}_Comment`] =
+                    combineEditItem[`${key}_Comment`]
+                } else {
+                  combineEditItem[key] = notEqualString
+                }
+                break
+              default:
+                combineEditItem[key] = notEqualString
+                break
+            }
+          }
         }
+        combineEditItem.SourceData[key] = combineEditItem[key]
       }
+      checkCombinEditDiff(combineEditItem)
     }
-    const handleSearchTagChange = (key, tag, checked) => {
-      const item = searchItem[key]
-      const nextSelectedTags = checked
-        ? [...item.val, tag.value]
-        : item.val.filter((t) => t !== tag.value)
-      searchItem[key].val = nextSelectedTags
-    }
-
-    const onResetSearchVal = (attr) => {
-      attr.compare = undefined
-      attr.val = undefined
-    }
-
     const activeCombineEditColKey = ref(["1"])
     const combineEditModalRef = ref()
     const combineEditFormRef = ref()
@@ -2718,7 +2643,7 @@ export default defineComponent({
       }
     }
     Object.assign(combineEditItem, defaultViewTabContent)
-    setViewTabFormSetting(combineEditItem, combineEditItem)
+    setViewTabFormSetting(combineEditItem)
     {
       watch(combineEditItem, (value) => {
         checkCombinEditDiff(value)
@@ -2800,6 +2725,43 @@ export default defineComponent({
       // }
     }
 
+    ////=================参照
+    const drawVisible = ref(false)
+    const showDrawer = () => {
+      drawVisible.value = true
+    }
+
+    const onDrawClose = () => {
+      drawVisible.value = false
+    }
+
+    const referVisible = ref(false)
+    const childrenReferVisible = ref(false)
+    const showReferDrawer = () => {
+      referVisible.value = true
+    }
+    const closeReferDrawer = () => {
+      referVisible.value = false
+    }
+    const formRefRefer = ref()
+    const referItem = reactive(toRaw(defaultAttribute))
+    Object.assign(referItem, defaultViewTabContent)
+    setViewTabFormSetting(referItem)
+    const referList = reactive([])
+    const onRemoveAllRefer = () => {
+      referList.splice(0, referList.length)
+    }
+    const showReferChildrenDrawer = (item) => {
+      childrenReferVisible.value = true
+      copyFromItem(referItem, item)
+    }
+    const onRemoveThisRefer = (item) => {
+      let index = _.findIndex(referList, { Key: item.Key })
+      if (index > -1) {
+        referList.splice(index, 1)
+      }
+    }
+
     return {
       fileEncoding,
       fileEncodingOptions,
@@ -2811,8 +2773,14 @@ export default defineComponent({
       combineEditKeyToConfig,
       getSettinsOption,
       filterOption,
+      filterOptionWithEnumVal,
       diffChangeCount,
-      labelCol,
+      labelCol: {
+        class: "item-form",
+        style: {
+          width: "100px",
+        },
+      },
       wrapperCol: {
         span: 14,
       },
@@ -2827,23 +2795,15 @@ export default defineComponent({
       columns,
       itemComboInnerColumns,
       itemComboDatas,
-      itemComboCache,
-      onEditCombo,
-      selectedRowKeys,
-      rowSelection,
-      hasSelected,
       searchColumns,
       searchSelectedRowKeys,
       onSearchSelectChange,
       searchHasSelected,
       combineEdit,
-      handleExpandClick,
       defaultViewTabContent,
       formRef,
       formItemLayoutWithOutLabel,
       itemDatas,
-      fileList,
-      tval: undefined,
       viewTabContent,
       loadItemDb,
       loadItemCombo,
@@ -2918,16 +2878,7 @@ export default defineComponent({
 .tools {
   height: 100%;
 }
-.item-db-form,
-.item-db-form-combine-edit {
-  max-width: 500px;
-  .short {
-    max-width: 300px;
-  }
-  .min-short {
-    max-width: 250px;
-  }
-}
+
 .ant-form-item {
   margin-bottom: 8px;
 }

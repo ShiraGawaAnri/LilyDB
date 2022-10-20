@@ -1,9 +1,15 @@
 import { createStore } from "vuex"
+import itemDB from "./modules/item_db"
+import itemComboDB from "./modules/item_combo_db"
+
+// export default createStore({
+//   state: {},
+//   getters: {},
+//   mutations: {},
+//   actions: {},
+//   modules: {},
+// })
 
 export default createStore({
-  state: {},
-  getters: {},
-  mutations: {},
-  actions: {},
-  modules: {},
+  modules: { itemDB, itemComboDB },
 })

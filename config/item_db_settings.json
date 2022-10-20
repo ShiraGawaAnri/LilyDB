@@ -659,7 +659,27 @@
         "i18n": {
           "zh-CN": "召唤师"
         }
-      }
+      },
+      "Dragon_Knight": {},
+      "Meister": {},
+      "Shadow_Cross": {},
+      "Arch_Mage": {},
+      "Cardinal": {},
+      "Windhawk": {},
+      "Imperial_Guard": {},
+      "Biolo": {},
+      "Abyss_Chaser": {},
+      "Elemental_Master": {},
+      "Inquisitor": {},
+      "Troubadour": {},
+      "Trouvere": {},
+      "Sky_Emperor": {},
+      "Soul_Ascetic": {},
+      "Shinkiro": {},
+      "Shiranui": {},
+      "Night_Watch": {},
+      "Hyper_Novice": {},
+      "Spirit_Handler": {}
     },
     "i18n": {
       "zh-CN": "职业"
@@ -760,117 +780,140 @@
       "Head_Top": {
         "i18n": {
           "zh-CN": "头上"
-        }
+        },
+        "enum_val": 256
       },
       "Head_Mid": {
         "i18n": {
           "zh-CN": "头中"
-        }
+        },
+        "enum_val": 512
       },
       "Head_Low": {
         "i18n": {
           "zh-CN": "头下"
-        }
+        },
+        "enum_val": 1
       },
       "Armor": {
         "i18n": {
           "zh-CN": "盔甲"
-        }
+        },
+        "enum_val": 16
       },
       "Right_Hand": {
         "i18n": {
           "zh-CN": "右手"
-        }
+        },
+        "enum_val": 32
       },
       "Left_Hand": {
         "i18n": {
           "zh-CN": "左手"
-        }
+        },
+        "enum_val": 2
       },
       "Garment": {
         "i18n": {
           "zh-CN": "披肩"
-        }
+        },
+        "enum_val": 4
       },
       "Shoes": {
         "i18n": {
           "zh-CN": "鞋子"
-        }
+        },
+        "enum_val": 64
       },
       "Right_Accessory": {
         "i18n": {
           "zh-CN": "饰品(右)"
-        }
+        },
+        "enum_val": 8
       },
       "Left_Accessory": {
         "i18n": {
           "zh-CN": "饰品(左)"
-        }
+        },
+        "enum_val": 128
       },
       "Costume_Head_Top": {
         "i18n": {
           "zh-CN": "(时装)头上"
-        }
+        },
+        "enum_val": 1024
       },
       "Costume_Head_Mid": {
         "i18n": {
           "zh-CN": "(时装)头中"
-        }
+        },
+        "enum_val": 2048
       },
       "Costume_Head_Low": {
         "i18n": {
           "zh-CN": "(时装)头下"
-        }
+        },
+        "enum_val": 4096
       },
       "Costume_Garment": {
         "i18n": {
           "zh-CN": "(时装)披肩"
-        }
+        },
+        "enum_val": 8192
       },
       "Ammo": {
         "i18n": {
           "zh-CN": "弹药"
-        }
+        },
+        "enum_val": 32768
       },
       "Shadow_Armor": {
         "i18n": {
           "zh-CN": "(影装)盔甲"
-        }
+        },
+        "enum_val": 65536
       },
       "Shadow_Weapon": {
         "i18n": {
           "zh-CN": "(影装)武器"
-        }
+        },
+        "enum_val": 131072
       },
       "Shadow_Shield": {
         "i18n": {
           "zh-CN": "(影装)盾牌"
-        }
+        },
+        "enum_val": 262144
       },
       "Shadow_Shoes": {
         "i18n": {
           "zh-CN": "(影装)鞋子"
-        }
+        },
+        "enum_val": 524288
       },
       "Shadow_Right_Accessory": {
         "i18n": {
           "zh-CN": "(影装)饰品(右)"
-        }
+        },
+        "enum_val": 1048576
       },
       "Shadow_Left_Accessory": {
         "i18n": {
           "zh-CN": "(影装)饰品(左)"
-        }
+        },
+        "enum_val": 2097152
       },
       "Both_Hand": {
         "i18n": {
           "zh-CN": "双手"
-        }
+        },
+        "enum_val": 34
       },
       "Both_Accessory": {
         "i18n": {
           "zh-CN": "饰品(任意)"
-        }
+        },
+        "enum_val": 136
       }
     },
     "i18n": {

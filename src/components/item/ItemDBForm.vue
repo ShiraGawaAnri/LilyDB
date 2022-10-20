@@ -318,15 +318,31 @@
             />
           </a-input-group>
         </a-form-item>
-        <a-form-item
-          label="Refineable"
-          :label-col="formItemLabelCol.get('Refineable').labelColStyle"
-        >
-          <a-switch v-model:checked="formItem.Refineable">
-            <template #checkedChildren><CheckOutlined /></template>
-            <template #unCheckedChildren><CloseOutlined /></template>
-          </a-switch>
-        </a-form-item>
+        <a-row type="flex=">
+          <a-col :flex="2">
+            <a-form-item
+              label="Refineable"
+              :label-col="formItemLabelCol.get('Refineable').labelColStyle"
+            >
+              <a-switch v-model:checked="formItem.Refineable">
+                <template #checkedChildren><CheckOutlined /></template>
+                <template #unCheckedChildren><CloseOutlined /></template>
+              </a-switch>
+            </a-form-item>
+          </a-col>
+          <a-col :flex="2">
+            <a-form-item
+              label="Gradable"
+              :label-col="formItemLabelCol.get('Gradable').labelColStyle"
+            >
+              <a-switch v-model:checked="formItem.Gradable">
+                <template #checkedChildren><CheckOutlined /></template>
+                <template #unCheckedChildren><CloseOutlined /></template>
+              </a-switch>
+            </a-form-item>
+          </a-col>
+        </a-row>
+
         <a-form-item
           class="min-short"
           label="View"
@@ -660,3 +676,15 @@ export default {
   },
 }
 </script>
+
+<style lang="scss" scoped>
+.item-db-form {
+  max-width: 500px;
+  .short {
+    max-width: 300px;
+  }
+  .min-short {
+    max-width: 250px;
+  }
+}
+</style>

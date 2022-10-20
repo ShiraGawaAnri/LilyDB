@@ -144,7 +144,7 @@ export default defineComponent({
             )
             reject(false)
           }
-        }, 100)
+        }, 0)
       })
     }
     const loadItemCombo = async (file) => {
@@ -157,22 +157,6 @@ export default defineComponent({
           message.success(
             `成功加载${newAdd[0].name}等${newAdd.length}个文件共[ ${sum} ]个套装`
           )
-          //   newAdd.forEach((each) => {
-          //     let { path, name } = each
-          //     let target = itemComboDatas.find((ic) => ic.path === path)
-          //     if (!target) return false
-          //     let cache = new Map()
-          //     ItemComboCache[path] = { path, name, cache }
-          //     for (let combo of target.data) {
-          //       let { Combos } = combo
-          //       let flow = _.flow([(item) => _.map(item, "Combo"), _.flatten])
-          //       let aegisNames = flow(Combos)
-          //       aegisNames.forEach((AegisName) => {
-          //         let val = cache.has(AegisName) ? cache.get(AegisName) : 0
-          //         cache.set(AegisName, ++val)
-          //       })
-          //     }
-          //   })
         }
       } catch (reject) {
         console.log(reject)

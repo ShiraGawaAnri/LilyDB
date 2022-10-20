@@ -11,8 +11,8 @@
     }"
     :customRow="customRow"
     :rowKey="rowKey"
-    :rowExpandable="(record) => itemComboRowExpandable(record)"
-    :loading="tableLoading"
+    @expand="comboExpand"
+    :expandIcon="expandIcon"
   >
     <template #bodyCell="{ column, text, record }">
       <template v-if="column.key === 'operation'">
@@ -28,11 +28,15 @@
         >
       </template>
     </template>
-    <template #expandedRowRender="{ record, index, indent, expanded }">
+    <template
+      v-if="comboDataSource && comboDataSource.length"
+      #expandedRowRender="{ record, index, indent, expanded }"
+    >
       <a-table
         :columns="innerColumns"
         :data-source="getItemComboDataSource(record, index, indent, expanded)"
         :pagination="false"
+        :loading="tableLoading"
       >
         <template #bodyCell="{ column, text }">
           <template v-if="column.dataIndex === 'Script'">
@@ -50,6 +54,7 @@ import {
   SettingOutlined,
   UploadOutlined,
   PlusOutlined,
+  MinusOutlined,
   PlusSquareTwoTone,
   CheckOutlined,
   CloseOutlined,
@@ -59,6 +64,7 @@ import {
   DownOutlined,
 } from "@ant-design/icons-vue"
 import { ref, toRefs, computed, unref } from "vue"
+import { useStore } from "vuex"
 import { Table } from "ant-design-vue"
 import _ from "lodash"
 
@@ -67,6 +73,7 @@ export default {
     SettingOutlined,
     UploadOutlined,
     PlusOutlined,
+    MinusOutlined,
     PlusSquareTwoTone,
     CheckOutlined,
     CloseOutlined,
@@ -80,15 +87,13 @@ export default {
     rowSelection: {
       type: Object,
       default() {
-        return {}
+        return null
       },
     },
-    columns: Object,
+    columns: Array,
     dataSource: Object,
     rowKey: String,
-    innerColumns: Object,
-    comboDataSource: Object,
-    itemComboCache: Object,
+    innerColumns: Array,
   },
   emits: [
     "onJoinViewTab",
@@ -97,74 +102,26 @@ export default {
     "onSearchSelectChange",
   ],
   setup(props, context) {
-    const { comboDataSource, itemComboCache, dataSource, rowSelection } =
-      toRefs(props)
+    const { dataSource, rowSelection } = toRefs(props)
+    const store = useStore()
+    const itemDatas = computed(
+      () => store.getters["itemDB/getAllDataSource"]
+    ).value
+    const comboDataSource = computed(
+      () => store.getters["itemComboDB/getAllDataSource"]
+    ).value
+    const itemComboCaches = computed(
+      () => store.getters["itemComboDB/getCaches"]
+    ).value
+    const expandDatas = computed(
+      () => store.getters["itemComboDB/getExpandShow"]
+    ).value
     const datas = dataSource.value
     const rowSelectionData = rowSelection.value
     const tableLoading = ref({
-      delay: 500,
       spinning: false,
       tip: "数据交叉过多,处理中...",
     })
-
-    const getItemComboDataSource = (item, index, indent, expanded) => {
-      const combos = []
-      if (Array.isArray(comboDataSource.value)) {
-        for (let itemComboData of comboDataSource.value) {
-          let ic = itemComboCache.value[itemComboData.path]
-          if (!ic) continue
-          let { cache } = ic
-          let { AegisName } = item
-          if (cache.get(AegisName)) {
-            for (let combo of itemComboData.data) {
-              let { Combos } = combo
-              let arr = _.filter(
-                Combos,
-                (o) => o.Combo && o.Combo.includes(AegisName)
-              )
-              if (arr.length > 0) {
-                let obj = { Combos: arr }
-                if (combo["Script"] !== undefined) {
-                  obj["Script"] = combo["Script"]
-                }
-                if (combo["Clear"] !== undefined) {
-                  obj["Clear"] = combo["Clear"]
-                }
-                obj["MainItem"] = AegisName
-                if (expanded) {
-                  obj["Items"] = {}
-                  for (let itc of arr) {
-                    let { Combo } = itc
-                    for (let itemData of dataSource) {
-                      if (itemData.data && Array.isArray(itemData.data)) {
-                        let _its = _.filter(itemData.data, (o) =>
-                          Combo.includes(o.AegisName)
-                        )
-                        for (let _it of _its) {
-                          let { Id, Name, AegisName } = _it
-                          if (Name && AegisName) {
-                            obj["Items"][AegisName] = { Id, Name }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-                combos.unshift(obj)
-              }
-            }
-          }
-        }
-      }
-      return combos
-    }
-    const itemComboRowExpandable = (item) => {
-      if (!["Armor", "Weapon", "Card", "ShadowGear"].includes(item.Type)) {
-        return false
-      }
-      const combos = getItemComboDataSource(item, 0, 0, false)
-      return combos.length > 0
-    }
     const customRow = (record) => {
       return {
         onClick: (event) => {
@@ -173,6 +130,87 @@ export default {
         },
       }
     }
+    const expandIcon = (props) => {
+      if (itemComboRowExpandable(props.record)) {
+        let paths = Object.keys(itemComboCaches)
+        let amount = paths
+          .filter((path) =>
+            itemComboCaches[path].cache.has(props.record.AegisName)
+          )
+          .reduce((sum, path) => {
+            return sum + itemComboCaches[path].cache.get(props.record.AegisName)
+          }, 0)
+        if (props.expanded) {
+          return (
+            <a
+              style="color: 'black',margin-right:0px"
+              onClick={(e) => {
+                props.onExpand(props.record, e)
+              }}
+            >
+              <MinusOutlined />
+            </a>
+          )
+        } else {
+          if (amount > 1) {
+            return (
+              <a
+                style="color: 'black' ,margin-right:0px"
+                onClick={(e) => {
+                  props.onExpand(props.record, e)
+                }}
+              >
+                <PlusOutlined />
+                <span style="margin-left:6px;">{`${amount}`}</span>
+              </a>
+            )
+          } else {
+            return (
+              <a
+                style="color: 'black' ,margin-right:0px"
+                onClick={(e) => {
+                  props.onExpand(props.record, e)
+                }}
+              >
+                <PlusOutlined />
+              </a>
+            )
+          }
+        }
+      } else {
+        return <span style="margin-right:0px"></span>
+      }
+    }
+    const getItemComboDataSource = (item, index, indent, expanded) => {
+      return expandDatas[item.AegisName] || []
+    }
+    const itemComboRowExpandable = (item) => {
+      if (!["Armor", "Weapon", "Card", "ShadowGear"].includes(item.Type)) {
+        return false
+      }
+      let paths = Object.keys(itemComboCaches)
+      return (
+        paths.length &&
+        paths.filter((path) => itemComboCaches[path].cache.has(item.AegisName))
+          .length
+      )
+    }
+    const comboExpand = (expanded, record) => {
+      if (expanded) {
+        tableLoading.value.spinning = true
+        setTimeout(() => {
+          store
+            .dispatch("itemComboDB/setExpandShowTableData", {
+              record,
+              itemDataSources: itemDatas,
+            })
+            .then(() => {
+              tableLoading.value.spinning = false
+            })
+        }, 0)
+      }
+    }
+
     const searchSelectedRowKeys = ref([])
     const searchRowSelection = computed(() => {
       return {
@@ -190,11 +228,15 @@ export default {
       searchSelectedRowKeys.value = changableRowKeys
       context.emit("onSearchSelectChange", changableRowKeys)
     }
+
     return {
       datas,
+      comboDataSource,
       rowSelectionData,
       tableLoading,
       customRow,
+      expandIcon,
+      comboExpand,
       getItemComboDataSource,
       itemComboRowExpandable,
       searchSelectedRowKeys,
