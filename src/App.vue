@@ -31,7 +31,7 @@
             </a-menu-item>
             <a-menu-item key="item_combo_db">
               <container-two-tone two-tone-color="#52c41a" />
-              <span class="nav-text">Combo(下个版本)</span>
+              <span class="nav-text">Combo</span>
               <router-link to="/server/item_combo_db" />
             </a-menu-item>
           </a-sub-menu>

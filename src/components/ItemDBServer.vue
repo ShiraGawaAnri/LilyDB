@@ -617,6 +617,7 @@ import { message, Upload, Table, notification } from "ant-design-vue"
 import { getFileType } from "@/utils"
 import { readYamlSync, saveYamlSync, parseItemDbYaml } from "@/utils/yaml"
 import { useDraggable } from "@vueuse/core"
+import { useFileEncoding } from "@/hooks/index"
 import _ from "lodash"
 import pingyin from "js-pinyin"
 import ItemDBForm from "@/components/item/ItemDBForm.vue"
@@ -680,12 +681,7 @@ export default defineComponent({
     const store = useStore()
     const { state, getters } = store
     const fileEncoding = ref("AUTO")
-    const fileEncodingOptions = [
-      { value: "AUTO", label: "自动检测(默认-较慢)" },
-      { value: "GBK", label: "GBK(推荐-快)" },
-      { value: "UTF-8", label: "UTF-8" },
-      { value: "Big5", label: "Big5" },
-    ]
+    const { fileEncodingOptions } = useFileEncoding()
     const spinning = ref(false)
     const spinningTip = ref("正在加载中,请稍等...")
     let settingPath = path.resolve(__dirname, `./config/item_db_settings.json`)
@@ -1010,19 +1006,28 @@ export default defineComponent({
 
     Object.assign(defaultViewTabContent, defaultAttribute)
 
-    const getChildOption = (childSource, key) => {
+    const getChildOption = (childSource, key, showDetail = false) => {
       if (!childSource[key]) return undefined
       let value = key
       let label = key
       let type = childSource[key]["type"]
+      let enum_val = childSource[key]["enum_val"]
       if (childSource[key]["i18n"] && childSource[key]["i18n"][_locale.value]) {
         label = childSource[key]["i18n"][_locale.value]
+      }
+
+      if (showDetail) {
+        label = `${label}(${value}${
+          enum_val !== undefined ? `,${enum_val}` : ""
+        })`
       }
       let children = []
       if (type === "options") {
         children = []
         for (let optionKey of childSource[key]["options"]) {
-          children.push(getChildOption(childSource[key]["options"], optionKey))
+          children.push(
+            getChildOption(childSource[key]["options"], optionKey, showDetail)
+          )
         }
       }
       return { value, label, children }
@@ -1071,7 +1076,7 @@ export default defineComponent({
           })
           res.children = []
           childKeys.forEach((each) => {
-            let children = getChildOption(childOptions, each)
+            let children = getChildOption(childOptions, each, showDetail)
             res.children.push(children)
           })
         }
@@ -1124,9 +1129,13 @@ export default defineComponent({
             for (let key of keys) {
               let value = key
               let label = key
+              let enum_val = source[key]["enum_val"]
               if (source[key]["i18n"] && source[key]["i18n"][_locale.value]) {
                 label = source[key]["i18n"][_locale.value]
               }
+              label = `${label}(${value}${
+                enum_val !== undefined ? `,${enum_val}` : ""
+              })`
               result.push({ value, label })
             }
             return result
@@ -1507,11 +1516,6 @@ export default defineComponent({
         width: 180,
         dataIndex: "Script",
       },
-      {
-        title: "Clear",
-        width: 60,
-        dataIndex: "Clear",
-      },
       // {
       //   title: "操作",
       //   width: 60,
@@ -1741,7 +1745,8 @@ export default defineComponent({
             if (
               newData[key] === undefined ||
               newData[key] === 0 ||
-              newData[key] === false
+              newData[key] === false ||
+              (Array.isArray(newData[key]) && newData[key].length === 0)
             ) {
               delete newData[key]
             }
@@ -2356,8 +2361,6 @@ export default defineComponent({
       }
     }
 
-    const { x, y, isDragging } = useDraggable(modalTitleRef)
-
     const handleTagRefOk = (e) => {
       let item = tagModalRef.value.Item
       let keys = toRaw(selectedTagItems.value)
@@ -2478,56 +2481,62 @@ export default defineComponent({
       }
     })
 
-    const startX = ref(0)
-    const startY = ref(0)
-    const startedDrag = ref(false)
-    const transformX = ref(0)
-    const transformY = ref(0)
-    const preTransformX = ref(0)
-    const preTransformY = ref(0)
-    const dragRect = ref({
-      left: 0,
-      right: 0,
-      top: 0,
-      bottom: 0,
-    })
-    watch([x, y], () => {
-      if (!startedDrag.value) {
-        startX.value = x.value
-        startY.value = y.value
-        const bodyRect = document.body.getBoundingClientRect()
-        const titleRect = modalTitleRef.value.getBoundingClientRect()
-        dragRect.value.right = bodyRect.width - titleRect.width
-        dragRect.value.bottom = bodyRect.height - titleRect.height
-        preTransformX.value = transformX.value
-        preTransformY.value = transformY.value
-      }
+    const setModalDraggable = (modal) => {
+      const { x, y, isDragging } = useDraggable(modal)
+      const startX = ref(0)
+      const startY = ref(0)
+      const startedDrag = ref(false)
+      const transformX = ref(0)
+      const transformY = ref(0)
+      const preTransformX = ref(0)
+      const preTransformY = ref(0)
+      const dragRect = ref({
+        left: 0,
+        right: 0,
+        top: 0,
+        bottom: 0,
+      })
+      watch([x, y], () => {
+        if (!startedDrag.value) {
+          startX.value = x.value
+          startY.value = y.value
+          const bodyRect = document.body.getBoundingClientRect()
+          const titleRect = modal.value.getBoundingClientRect()
+          dragRect.value.right = bodyRect.width - titleRect.width
+          dragRect.value.bottom = bodyRect.height - titleRect.height
+          preTransformX.value = transformX.value
+          preTransformY.value = transformY.value
+        }
 
-      startedDrag.value = true
-    })
-    watch(isDragging, () => {
-      if (!isDragging) {
-        startedDrag.value = false
-      }
-    })
-    watchEffect(() => {
-      if (startedDrag.value) {
-        transformX.value =
-          preTransformX.value +
-          Math.min(
-            Math.max(dragRect.value.left, x.value),
-            dragRect.value.right
-          ) -
-          startX.value
-        transformY.value =
-          preTransformY.value +
-          Math.min(
-            Math.max(dragRect.value.top, y.value),
-            dragRect.value.bottom
-          ) -
-          startY.value
-      }
-    })
+        startedDrag.value = true
+      })
+      watch(isDragging, () => {
+        if (!isDragging) {
+          startedDrag.value = false
+        }
+      })
+      watchEffect(() => {
+        if (startedDrag.value) {
+          transformX.value =
+            preTransformX.value +
+            Math.min(
+              Math.max(dragRect.value.left, x.value),
+              dragRect.value.right
+            ) -
+            startX.value
+          transformY.value =
+            preTransformY.value +
+            Math.min(
+              Math.max(dragRect.value.top, y.value),
+              dragRect.value.bottom
+            ) -
+            startY.value
+        }
+      })
+      return { transformX, transformY }
+    }
+    const { transformX, transformY } = setModalDraggable(modalTitleRef)
+
     const tagTransformStyle = computed(() => {
       return {
         transform: `translate(${transformX.value}px, ${transformY.value}px)`,

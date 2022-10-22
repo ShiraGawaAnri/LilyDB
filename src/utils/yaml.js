@@ -99,15 +99,19 @@ export function parseItemDbYaml(
   if (index > -1) {
     item_db_info = dataSource[index]
     item_db_info.data = []
-  } else if (Array.isArray(Body)) {
-    item_db_info.path = internal_path
-    item_db_info.name = name ? name.split(".")[0] : "ERROR!"
-    store.commit(`${moduleName}/addDataSource`, item_db_info)
-    newAdd.push({ path: internal_path, name: name, count: Body.length })
   }
   if (Array.isArray(Body)) {
+    item_db_info.path = internal_path
+    item_db_info.name = name ? name.split(".")[0] : "ERROR!"
     item_db_info.data = [...Body]
+    if (index === -1) {
+      store.commit(`${moduleName}/addDataSource`, item_db_info)
+    } else {
+      store.commit(`${moduleName}/updateCaches`, internal_path)
+    }
+    newAdd.push({ path: internal_path, name: name, count: Body.length })
   }
+
   let arr = Array.from(Imports, (item) => item.Path)
   arr.forEach((new_path) => {
     let s_arr = prefix.split("/")

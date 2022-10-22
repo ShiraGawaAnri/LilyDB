@@ -1,14 +1,32 @@
 import _ from "lodash"
+import { saveYamlSync } from "@/utils/yaml"
 
 const state = {
   datas: [],
   expandShow: {},
   caches: {},
+  path: "",
 }
 
 const mutations = {
   addDataSource: (state, data) => {
+    if (state.datas.length === 0 && state.path === "") {
+      state.path = data.path
+    }
     state.datas.push(data)
+  },
+  updateDataSource: (state, { dataSource }) => {
+    let targetDataSource = state.datas.find(
+      (dataSource) => dataSource.path === state.path
+    )
+    if (!targetDataSource) return
+    targetDataSource.data = dataSource
+    let YAMLOBJECT = {
+      Header: targetDataSource.header,
+      Body: targetDataSource.data,
+      Footer: targetDataSource.footer,
+    }
+    saveYamlSync(targetDataSource.path, YAMLOBJECT, targetDataSource.encoding)
   },
   addExpandShowTableData: (state, data) => {
     let { AegisName, Value } = data
@@ -17,10 +35,19 @@ const mutations = {
   addCache: (state, data) => {
     state.caches[data.path] = data
   },
+  updateCaches: (state, path) => {
+    let dataSource = state.datas.find((dataSource) => dataSource.path === path)
+  },
+  switchCombodata: (state, path) => {
+    let dataSource = state.datas.find((dataSource) => dataSource.path === path)
+    if (!dataSource) return
+    state.path = path
+  },
 }
 
 const actions = {
   setDataSource: ({ commit }, data) => commit("addDataSource", data),
+  updateDataSource: ({ commit }, data) => commit("updateDataSource", data),
   setExpandShowTableData: ({ commit }, data) => {
     let { record, itemDataSources } = data
     let { datas, caches } = state
@@ -81,6 +108,7 @@ const getters = {
   getExpandShow: (state) => state.expandShow,
 
   getAllDataSource: (state) => state.datas,
+  getComboPath: (state) => state.path,
 }
 
 export default {

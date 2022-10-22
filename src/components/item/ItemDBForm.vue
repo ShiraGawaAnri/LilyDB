@@ -124,6 +124,7 @@
               class="min-short"
               label="Attack"
               :label-col="formItemLabelCol.get('Attack').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.Attack"
             >
               <a-input-number
                 v-model:value="formItem.Attack"
@@ -137,6 +138,7 @@
               class="min-short"
               label="MagicAttack"
               :label-col="formItemLabelCol.get('MagicAttack').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.MagicAttack"
             >
               <a-input-number
                 v-model:value="formItem.MagicAttack"
@@ -151,6 +153,7 @@
           class="min-short"
           label="Defense"
           :label-col="formItemLabelCol.get('Defense').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Defense"
         >
           <a-input-number
             v-model:value="formItem.Defense"
@@ -166,6 +169,7 @@
               class="min-short"
               label="Range"
               :label-col="formItemLabelCol.get('Range').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.Range"
             >
               <a-input-number
                 v-model:value="formItem.Range"
@@ -179,6 +183,7 @@
               class="min-short"
               label="Slots"
               :label-col="formItemLabelCol.get('Slots').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.Slots"
             >
               <a-input-number
                 v-model:value="formItem.Slots"
@@ -192,6 +197,7 @@
         <a-form-item
           label="Jobs"
           :label-col="formItemLabelCol.get('Jobs').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Jobs.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -222,6 +228,7 @@
         <a-form-item
           label="Classes"
           :label-col="formItemLabelCol.get('Classes').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Classes.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -252,6 +259,9 @@
         <a-form-item
           label="Gender"
           :label-col="formItemLabelCol.get('Gender').labelColStyle"
+          v-show="
+            !formItem.DefaultTab || (formItem.Gender && formItem.Gender.length)
+          "
         >
           <a-select
             v-model:value="formItem.Gender"
@@ -266,6 +276,7 @@
         <a-form-item
           label="Locations"
           :label-col="formItemLabelCol.get('Locations').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Locations.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -293,7 +304,14 @@
             <template #icon><PlusOutlined /></template>
           </a-button>
         </a-form-item>
-        <a-form-item label="EquipLevel">
+        <a-form-item
+          label="EquipLevel"
+          v-show="
+            !formItem.DefaultTab ||
+            formItem.EquipLevelMin ||
+            formItem.EquipLevelMax
+          "
+        >
           <a-input-group compact>
             <a-input
               v-model:value="formItem.EquipLevelMin"
@@ -301,7 +319,7 @@
               placeholder="EquipLevelMin"
             />
             <a-input
-              v-model:value="tval"
+              v-model:value="undefined"
               style="
                 width: 30px;
                 border-left: 0;
@@ -318,11 +336,22 @@
             />
           </a-input-group>
         </a-form-item>
-        <a-row type="flex=">
+        <a-form-item
+          label="WeaponLevel"
+          v-show="!formItem.DefaultTab || formItem.WeaponLevel"
+        >
+          <a-input-number
+            v-model:value="formItem.WeaponLevel"
+            style="width: 120px; text-align: center"
+            placeholder="WeaponLevel"
+          />
+        </a-form-item>
+        <a-row type="flex">
           <a-col :flex="2">
             <a-form-item
               label="Refineable"
               :label-col="formItemLabelCol.get('Refineable').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.Refineable"
             >
               <a-switch v-model:checked="formItem.Refineable">
                 <template #checkedChildren><CheckOutlined /></template>
@@ -334,6 +363,7 @@
             <a-form-item
               label="Gradable"
               :label-col="formItemLabelCol.get('Gradable').labelColStyle"
+              v-show="!formItem.DefaultTab || formItem.Gradable"
             >
               <a-switch v-model:checked="formItem.Gradable">
                 <template #checkedChildren><CheckOutlined /></template>
@@ -347,6 +377,7 @@
           class="min-short"
           label="View"
           :label-col="formItemLabelCol.get('View').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.View"
         >
           <a-input
             v-model:value="formItem.View"
@@ -357,6 +388,7 @@
         <a-form-item
           label="Flags"
           :label-col="formItemLabelCol.get('Flags').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Flags.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -380,6 +412,7 @@
         <a-form-item
           label="Delay"
           :label-col="formItemLabelCol.get('Delay').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Delay.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -410,6 +443,7 @@
         <a-form-item
           label="Stack"
           :label-col="formItemLabelCol.get('Stack').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Stack.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -440,6 +474,7 @@
         <a-form-item
           label="NoUse"
           :label-col="formItemLabelCol.get('NoUse').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.NoUse.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
@@ -470,6 +505,7 @@
         <a-form-item
           label="Trade"
           :label-col="formItemLabelCol.get('Trade').labelColStyle"
+          v-show="!formItem.DefaultTab || formItem.Trade.length"
         >
           <a-tag
             :closable="tableType === 'edit'"
