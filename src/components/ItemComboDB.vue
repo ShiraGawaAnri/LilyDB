@@ -935,17 +935,17 @@ export default defineComponent({
       onItemSelect(eventKey, !isComboChecked(checkedKeys, eventKey))
     }
     const handleChangeComboItem = (nextTargetKeys, direction, moveKeys) => {
-      console.log("targetKeys: ", nextTargetKeys)
-      console.log("direction: ", direction)
-      console.log("moveKeys: ", moveKeys)
-      console.log(
-        "comboEditState.tranferDetails.targetKeys:",
-        comboEditState.tranferDetails.targetKeys
-      )
-      console.log(
-        "comboEditState.tranferDetails.seletedComboKeys:",
-        comboEditState.tranferDetails.seletedComboKeys
-      )
+      //console.log("targetKeys: ", nextTargetKeys)
+      //console.log("direction: ", direction)
+      //console.log("moveKeys: ", moveKeys)
+      //console.log(
+      //  "comboEditState.tranferDetails.targetKeys:",
+      //  comboEditState.tranferDetails.targetKeys
+      //)
+      //console.log(
+      //  "comboEditState.tranferDetails.seletedComboKeys:",
+      //  comboEditState.tranferDetails.seletedComboKeys
+      //)
       let list = comboEditState.editModalContent.map((o) => o.key)
       let real_keys = _.filter(moveKeys, (o) => !list.includes(o))
       switch (direction) {
