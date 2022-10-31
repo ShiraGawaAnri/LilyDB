@@ -5,6 +5,7 @@ import { createProtocol } from "vue-cli-plugin-electron-builder/lib"
 import installExtension, { VUEJS3_DEVTOOLS } from "electron-devtools-installer"
 import path from "path"
 const isDevelopment = process.env.NODE_ENV !== "production"
+import { updateHandler } from "@/update"
 
 // Scheme must be registered before the app is ready
 protocol.registerSchemesAsPrivileged([
@@ -17,6 +18,7 @@ async function createWindow() {
     width: 1360,
     height: 840,
     icon: path.join(__dirname, "icon.png"),
+    title: "LilyDB RoDatabase Editor",
     webPreferences: {
       // Use pluginOptions.nodeIntegration, leave this alone
       // See nklayman.github.io/vue-cli-plugin-electron-builder/guide/security.html#node-integration for more info
@@ -25,6 +27,14 @@ async function createWindow() {
       enableRemoteModule: process.env.ELECTRON_NODE_INTEGRATION,
       preload: path.join(__dirname, "preload.js"),
     },
+    show: false,
+  })
+
+  win.once("ready-to-show", () => {
+    win.show()
+    setTimeout(() => {
+      updateHandler(win)
+    }, 2000)
   })
 
   if (process.env.WEBPACK_DEV_SERVER_URL) {
@@ -34,7 +44,7 @@ async function createWindow() {
   } else {
     createProtocol("app")
     // Load the index.html when not in development
-    win.loadURL("app://./index.html")
+    await win.loadURL("app://./index.html")
   }
 }
 

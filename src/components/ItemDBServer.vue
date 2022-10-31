@@ -78,6 +78,7 @@
               :closable="!item.DefaultTab"
             >
               <ItemDBForm
+                :ref="'defaultDBFormRef'"
                 :tableType="'edit'"
                 :formItemData="item"
                 :formItemLabelCol="showKeyToConfig"
@@ -551,6 +552,7 @@
         :activeColKey="['1']"
         :labelCol="labelCol"
         :wrapperCol="wrapperCol"
+        :scriptReadOnly="true"
         @show-ref-modal="() => {}"
         @tag-close="() => {}"
         @on-create-by-this="() => {}"
@@ -646,6 +648,7 @@ const defaultKeys = [
   "Gender",
   "Locations",
   "WeaponLevel",
+  "ArmorLevel",
   "EquipLevelMin",
   "EquipLevelMax",
   "Refineable",
@@ -684,6 +687,7 @@ export default defineComponent({
     const { fileEncodingOptions } = useFileEncoding()
     const spinning = ref(false)
     const spinningTip = ref("正在加载中,请稍等...")
+    const defaultDBFormRef = ref()
     let settingPath = path.resolve(__dirname, `./config/item_db_settings.json`)
     const settings = reactive(
       JSON.parse(fs.readFileSync(settingPath).toString())
@@ -826,6 +830,14 @@ export default defineComponent({
         },
       })
       map.set("WeaponLevel", {
+        labelColStyle: {
+          class: "item-form",
+          style: {
+            width: "100px",
+          },
+        },
+      })
+      map.set("ArmorLevel", {
         labelColStyle: {
           class: "item-form",
           style: {
@@ -2296,6 +2308,9 @@ export default defineComponent({
       viewTabContent[index].Watches = []
       setViewTabFormSetting(viewTabContent[index])
       activeViewTabKey.value = viewTabContent[index].Key
+      if (defaultDBFormRef.value && defaultDBFormRef.value[index]) {
+        defaultDBFormRef.value[index].resetContent()
+      }
     }
     const onReplaceViewBySearch = (searchResult) => {
       const record = searchResultToRecord(searchResult)
@@ -2776,6 +2791,7 @@ export default defineComponent({
       fileEncodingOptions,
       spinning,
       spinningTip,
+      defaultDBFormRef,
       settings,
       defaultKeyToConfig,
       showKeyToConfig,

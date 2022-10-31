@@ -5,8 +5,9 @@ module.exports = defineConfig({
     electronBuilder: {
       builderOptions: {
         appId: "org.studio.lily",
-        productName: "lilydb",
+        productName: "LilyDB RoDatabase Editor",
         copyright: "Lily",
+        compression: "maximum",
         directories: {
           output: "build",
         },
@@ -35,6 +36,26 @@ module.exports = defineConfig({
           installerIcon: "./build/favicon.ico",
           uninstallerIcon: "./build/favicon.ico",
         },
+        publish: [
+          {
+            provider: "s3",
+            bucket: "lilydb",
+            endpoint: "http://47.243.30.59:9000",
+            channel: "latest",
+            path: "/artifact/latest/${os}",
+          },
+          {
+            provider: "s3",
+            bucket: "lilydb",
+            endpoint: "http://47.243.30.59:9000",
+            channel: "latest",
+            path: "/artifact/${version}/${os}",
+          },
+          {
+            provider: "generic",
+            url: "http://127.0.0.1:9000",
+          },
+        ],
       },
       chainWebpackMainProcess: (config) => {
         config.output.filename((file) => {
@@ -45,7 +66,25 @@ module.exports = defineConfig({
           }
         })
       },
+      chainWebpack: (config) => {
+        config.plugin("html").tap((args) => {
+          args[0].title = "LilyDB RoDatabase Editor"
+          return args
+        })
+      },
       preload: "src/preload.js",
     },
   },
+  // configureWebpack: {
+  //   resolve: {
+  //     fallback: {
+  //       fs: false,
+  //       process: require.resolve("node-process"),
+  //       path: require.resolve("path-browserify"),
+  //       stream: require.resolve("stream-browserify"),
+  //       constants: require.resolve("constants-browserify"),
+  //       os: require.resolve("os-browserify/browser"),
+  //     },
+  //   },
+  // },
 })

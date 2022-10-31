@@ -660,26 +660,106 @@
           "zh-CN": "召唤师"
         }
       },
-      "Dragon_Knight": {},
-      "Meister": {},
-      "Shadow_Cross": {},
-      "Arch_Mage": {},
-      "Cardinal": {},
-      "Windhawk": {},
-      "Imperial_Guard": {},
-      "Biolo": {},
-      "Abyss_Chaser": {},
-      "Elemental_Master": {},
-      "Inquisitor": {},
-      "Troubadour": {},
-      "Trouvere": {},
-      "Sky_Emperor": {},
-      "Soul_Ascetic": {},
-      "Shinkiro": {},
-      "Shiranui": {},
-      "Night_Watch": {},
-      "Hyper_Novice": {},
-      "Spirit_Handler": {}
+      "Dragon_Knight": {
+        "i18n": {
+          "zh-CN": "龙骑士"
+        }
+      },
+      "Meister": {
+        "i18n": {
+          "zh-CN": "巨匠"
+        }
+      },
+      "Shadow_Cross": {
+        "i18n": {
+          "zh-CN": "十字暗影"
+        }
+      },
+      "Arch_Mage": {
+        "i18n": {
+          "zh-CN": "首席法师"
+        }
+      },
+      "Cardinal": {
+        "i18n": {
+          "zh-CN": "枢机主教"
+        }
+      },
+      "Windhawk": {
+        "i18n": {
+          "zh-CN": "风鹰"
+        }
+      },
+      "Imperial_Guard": {
+        "i18n": {
+          "zh-CN": "帝国守卫"
+        }
+      },
+      "Biolo": {
+        "i18n": {
+          "zh-CN": "生物学家"
+        }
+      },
+      "Abyss_Chaser": {
+        "i18n": {
+          "zh-CN": "深渊追踪者"
+        }
+      },
+      "Elemental_Master": {
+        "i18n": {
+          "zh-CN": "元素大师"
+        }
+      },
+      "Inquisitor": {
+        "i18n": {
+          "zh-CN": "审判官"
+        }
+      },
+      "Troubadour": {
+        "i18n": {
+          "zh-CN": "游唱诗人"
+        }
+      },
+      "Trouvere": {
+        "i18n": {
+          "zh-CN": "游唱乐姬"
+        }
+      },
+      "Sky_Emperor": {
+        "i18n": {
+          "zh-CN": "天帝"
+        }
+      },
+      "Soul_Ascetic": {
+        "i18n": {
+          "zh-CN": "灵导士"
+        }
+      },
+      "Shinkiro": {
+        "i18n": {
+          "zh-CN": "蜃气楼"
+        }
+      },
+      "Shiranui": {
+        "i18n": {
+          "zh-CN": "不知火"
+        }
+      },
+      "Night_Watch": {
+        "i18n": {
+          "zh-CN": "夜卫队"
+        }
+      },
+      "Hyper_Novice": {
+        "i18n": {
+          "zh-CN": "顶级初学者"
+        }
+      },
+      "Spirit_Handler": {
+        "i18n": {
+          "zh-CN": "魂灵师"
+        }
+      }
     },
     "i18n": {
       "zh-CN": "职业"
@@ -924,6 +1004,12 @@
     "type": "number",
     "i18n": {
       "zh-CN": "武器等级"
+    }
+  },
+  "ArmorLevel": {
+    "type": "number",
+    "i18n": {
+      "zh-CN": "防具等级"
     }
   },
   "EquipLevelMin": {

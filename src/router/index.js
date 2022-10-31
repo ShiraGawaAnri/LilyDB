@@ -4,6 +4,8 @@ import {
   createWebHashHistory,
 } from "vue-router"
 import ItemDBServer from "../views/ItemDBServerView.vue"
+import ItemComboDBView from "../views/ItemComboDBView.vue"
+import SettingPageView from "../views/SettingPageView.vue"
 
 const routes = [
   {
@@ -14,6 +16,7 @@ const routes = [
   {
     path: "/server",
     name: "itemdb_server",
+    redirect: "/server/item_db",
     children: [
       {
         path: "item_db",
@@ -26,10 +29,12 @@ const routes = [
       {
         path: "item_combo_db",
         name: "item_combo_db",
-        component: () => import("@/views/ItemComboDBView"),
+        component: ItemComboDBView,
+        meta: {
+          keepAlive: true,
+        },
       },
     ],
-    redirect: "/server/item_db",
   },
   {
     path: "/client",
@@ -39,28 +44,19 @@ const routes = [
         path: "iteminfo",
         name: "iteminfo",
         component: () => import("@/views/ItemDBClientView"),
+        meta: {
+          keepAlive: true,
+        },
       },
     ],
   },
   {
-    path: "/about",
-    name: "about",
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () =>
-      import(/* webpackChunkName: "about" */ "../views/AboutView.vue"),
-  },
-  {
-    path: "/fork",
-    name: "/fork",
-    children: [
-      {
-        path: "/fs",
-        name: "fs",
-        component: () => import("@/fork/fsView"),
-      },
-    ],
+    path: "/settingpage",
+    name: "settingpage",
+    component: SettingPageView,
+    meta: {
+      keepAlive: true,
+    },
   },
 ]
 

@@ -14,6 +14,9 @@
         :inlineIndent="12"
         v-model:openKeys="openKeys"
       >
+        <a-menu-item key="dashboard">
+          <span class="nav-text">Dashboard</span>
+        </a-menu-item>
         <a-sub-menu key="itemdb-service">
           <template #icon>
             <more-outlined />
@@ -35,6 +38,7 @@
               <router-link to="/server/item_combo_db" />
             </a-menu-item>
           </a-sub-menu>
+
           <!-- <a-sub-menu key="itemdb-client-service">
             <template #icon>
               <more-outlined />
@@ -52,6 +56,11 @@
             <span v-trans>注销登入</span>
           </a-menu-item> -->
         </a-sub-menu>
+        <a-menu-item key="settingpage">
+          <SettingOutlined />
+          <span class="nav-text">设置</span>
+          <router-link to="/settingpage" />
+        </a-menu-item>
       </a-menu>
     </a-layout-sider>
     <a-layout>
@@ -66,15 +75,25 @@
         >
           <router-view v-slot="{ Component }">
             <keep-alive>
-              <component :is="Component" v-if="$route.meta.keepAlive" />
+              <component
+                :is="Component"
+                :key="$route.name"
+                v-if="$route.meta.keepAlive"
+              />
             </keep-alive>
-            <component :is="Component" v-if="!$route.meta.keepAlive" />
+            <component
+              :is="Component"
+              :key="$route.name"
+              v-if="!$route.meta.keepAlive"
+            />
           </router-view>
         </div>
       </a-layout-content>
       <!-- <a-layout-footer style="text-align: center">
         Ant Design ©2018 Created by Ant UED
       </a-layout-footer> -->
+      <AutoUpdate />
+      <DataInit />
     </a-layout>
   </a-layout>
 </template>
@@ -86,8 +105,11 @@ import {
   MailOutlined,
   MoreOutlined,
   ContainerTwoTone,
+  SettingOutlined,
 } from "@ant-design/icons-vue"
 import { defineComponent, ref } from "vue"
+import AutoUpdate from "@/components/AutoUpdate.vue"
+import DataInit from "@/components/DataInit.vue"
 
 export default defineComponent({
   components: {
@@ -97,6 +119,9 @@ export default defineComponent({
     MailOutlined,
     MoreOutlined,
     ContainerTwoTone,
+    SettingOutlined,
+    AutoUpdate,
+    DataInit,
   },
 
   setup() {

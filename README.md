@@ -1,4 +1,4 @@
-# lilydb
+# LilyDB RoDatabase Editor
 
 ## Project setup
 ```

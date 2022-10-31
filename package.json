@@ -1,6 +1,6 @@
 {
   "name": "lilydb",
-  "version": "0.5.0",
+  "version": "0.7.6",
   "private": true,
   "description": "Ro YML数据库编辑器",
   "author": "莉莉 <298539237@qq.com>",
@@ -19,9 +19,11 @@
     "ant-design-vue": "^3.2.12",
     "chardet": "^1.5.0",
     "core-js": "^3.8.3",
+    "dexie": "^3.2.2",
     "js-pinyin": "^0.1.9",
     "vue": "^3.2.13",
     "vue-router": "^4.0.3",
+    "vue3-ace-editor": "^2.2.2",
     "vuex": "^4.0.0"
   },
   "devDependencies": {
@@ -40,10 +42,13 @@
     "electron": "^13.0.0",
     "electron-chromedriver": "^20.0.0",
     "electron-devtools-installer": "^3.1.0",
+    "electron-log": "^4.4.8",
+    "electron-updater": "^5.3.0",
     "eslint": "^7.32.0",
     "eslint-config-prettier": "^8.3.0",
     "eslint-plugin-prettier": "^4.0.0",
     "eslint-plugin-vue": "^8.0.3",
+    "fs-extra": "^8.1.0",
     "iconv-lite": "^0.6.3",
     "jest": "^27.0.5",
     "lodash": "^4.17.21",

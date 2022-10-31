@@ -1,0 +1,5 @@
+#Function
+snippet fun
+	function	script	${1?:function_name}(${2:argument}) {
+		${3:// body...}
+	}

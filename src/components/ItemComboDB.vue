@@ -327,6 +327,8 @@
     v-model:visible="modalEditorVisible"
     style="width: 75%; height: 600px"
     @ok="() => (modalEditorVisible = false)"
+    @cancel="onEditorCancel"
+    :closable="false"
   >
     <a-form
       :model="editModalExtraInfo"
@@ -352,7 +354,14 @@
           :prefix="['bonus']"
         >
         </a-mentions> -->
-        <a-textarea
+        <ScriptEditor
+          ref="scriptEditorRef"
+          :content="editModalExtraInfo.Script"
+          :placeholder="'Combo Comon Script'"
+          :style="'width: 95%; height:600px;'"
+          @change="onScriptChange"
+        />
+        <!-- <a-textarea
           v-model:value="editModalExtraInfo.Script"
           placeholder="Combo Comon Script"
           class="custom"
@@ -366,7 +375,7 @@
           "
           :autoSize="{ minRows: 5 }"
           showCount
-        />
+        /> -->
         <!-- <a-auto-complete
           v-model:value="editModalExtraInfo.Script"
           :options="bonusOptions"
@@ -415,6 +424,7 @@ import pingyin from "js-pinyin"
 import { getFileType } from "@/utils"
 import { readYamlSync, saveYamlSync, parseItemDbYaml } from "@/utils/yaml"
 import { useFileEncoding, useBonusOptions } from "@/hooks/index"
+import ScriptEditor from "@/components/editor/ScriptEditorSimple.vue"
 
 const path = window["path"]
 const fs = window["fs"]
@@ -433,6 +443,7 @@ export default defineComponent({
     SearchOutlined,
     PlusCircleTwoTone,
     DownOutlined,
+    ScriptEditor,
   },
   setup() {
     const store = useStore()
@@ -1023,6 +1034,9 @@ export default defineComponent({
     }
     const resetCombo = () => {
       openCombo({ combo: sourceComobo.value })
+      scriptEditorRef.value.resetContent(
+        comboEditState.editModalExtraInfo.Script
+      )
     }
     const openEditor = () => {
       comboEditState.modalEditorVisible = true
@@ -1030,7 +1044,6 @@ export default defineComponent({
     const bonusOptions = useBonusOptions().bonusOptions.map((bonus) => {
       return { key: bonus, value: bonus, label: bonus }
     })
-    const regexp = new RegExp(/(?<=bonus)(\d+)? b([\s\S]).*/gi)
     const acFilterOption = (input, option) => {
       if (input === undefined || input === "") return false
       let last_b = input.lastIndexOf("b")
@@ -1045,6 +1058,19 @@ export default defineComponent({
     }
     const handleAutoCompleteSearch = (value) => {
       //console.log("onSearch", value)
+    }
+    const scriptEditorRef = ref()
+    const onScriptChange = (script) => {
+      comboEditState.editModalExtraInfo.Script = script
+    }
+    const onEditorCancel = (e) => {
+      for (let key of Object.keys(sourceComobo.value)) {
+        if (key === "Combos") continue
+        comboEditState.editModalExtraInfo[key] = sourceComobo.value[key]
+      }
+      scriptEditorRef.value.resetContent(
+        comboEditState.editModalExtraInfo.Script
+      )
     }
     const handleAutoCompleteKeyPress = (ev) => {
       //console.log("handleKeyPress", ev)
@@ -1155,6 +1181,9 @@ export default defineComponent({
       acFilterOption,
       onAutoCompleteSelect,
       handleAutoCompleteSearch,
+      scriptEditorRef,
+      onScriptChange,
+      onEditorCancel,
       handleAutoCompleteKeyPress,
       handleAutoCompleteKeyDown,
       confirmSaveOrUpdateLoading,

@@ -7,7 +7,11 @@
     :wrapper-col="wrapperCol"
     style="min-width: 720px"
   >
-    <a-collapse v-model:activeKey="activeKey" expand-icon-position="left">
+    <a-collapse
+      v-model:activeKey="activeKey"
+      expand-icon-position="left"
+      :destroyInactivePanel="false"
+    >
       <a-collapse-panel key="1" header="Main Attribute">
         <a-form-item label="ID">
           <a-space :size="72">
@@ -336,16 +340,33 @@
             />
           </a-input-group>
         </a-form-item>
-        <a-form-item
-          label="WeaponLevel"
-          v-show="!formItem.DefaultTab || formItem.WeaponLevel"
-        >
-          <a-input-number
-            v-model:value="formItem.WeaponLevel"
-            style="width: 120px; text-align: center"
-            placeholder="WeaponLevel"
-          />
-        </a-form-item>
+        <a-row type="flex">
+          <a-col :flex="2">
+            <a-form-item
+              label="WeaponLevel"
+              v-show="!formItem.DefaultTab || formItem.WeaponLevel"
+            >
+              <a-input-number
+                v-model:value="formItem.WeaponLevel"
+                style="width: 120px; text-align: center"
+                placeholder="WeaponLevel"
+              />
+            </a-form-item>
+          </a-col>
+          <a-col :flex="2">
+            <a-form-item
+              label="ArmorLevel"
+              v-show="!formItem.DefaultTab || formItem.ArmorLevel"
+            >
+              <a-input-number
+                v-model:value="formItem.ArmorLevel"
+                style="width: 120px; text-align: center"
+                placeholder="ArmorLevel"
+              />
+            </a-form-item>
+          </a-col>
+        </a-row>
+
         <a-row type="flex">
           <a-col :flex="2">
             <a-form-item
@@ -542,10 +563,21 @@
           label="Script"
           :label-col="formItemLabelCol.get('Script').labelColStyle"
         >
-          <a-textarea
+          <!-- <a-textarea
             v-model:value="formItem.Script"
             :auto-size="{ minRows: 10 }"
             style="white-space: pre-wrap"
+          /> -->
+          <ScriptEditor
+            ref="scriptEditorRef"
+            :content="formItem.Script"
+            :placeholder="'Script'"
+            :style="'width:550px;height:400px;'"
+            :fontSize="scriptEditorFontSize"
+            :tab="scriptTabSize"
+            :softTab="scriptSoftTab"
+            :readOnly="scriptReadOnly"
+            @change="onScriptChange"
           />
         </a-form-item>
         <template #extra
@@ -557,10 +589,21 @@
           label="EquipScript"
           :label-col="formItemLabelCol.get('EquipScript').labelColStyle"
         >
-          <a-textarea
+          <!-- <a-textarea
             v-model:value="formItem.EquipScript"
             :auto-size="{ minRows: 10 }"
             style="white-space: pre-wrap"
+          /> -->
+          <ScriptEditor
+            ref="scriptEquipEditorRef"
+            :content="formItem.EquipScript"
+            :placeholder="'Script'"
+            :style="'width:550px;height:400px;'"
+            :fontSize="scriptEditorFontSize"
+            :tab="scriptTabSize"
+            :softTab="scriptSoftTab"
+            :readOnly="scriptReadOnly"
+            @change="onEquipScriptChange"
           />
         </a-form-item>
         <template #extra
@@ -572,10 +615,21 @@
           label="UnEquipScript"
           :label-col="formItemLabelCol.get('UnEquipScript').labelColStyle"
         >
-          <a-textarea
+          <!-- <a-textarea
             v-model:value="formItem.UnEquipScript"
             :auto-size="{ minRows: 10 }"
             style="white-space: pre-wrap"
+          /> -->
+          <ScriptEditor
+            ref="scriptUnEquipEditorRef"
+            :content="formItem.UnEquipScript"
+            :placeholder="'Script'"
+            :style="'width:550px;height:400px;'"
+            :fontSize="scriptEditorFontSize"
+            :tab="scriptTabSize"
+            :softTab="scriptSoftTab"
+            :readOnly="scriptReadOnly"
+            @change="onUnEquipScriptChange"
           />
         </a-form-item>
         <template #extra
@@ -624,7 +678,9 @@ import {
   PlusCircleTwoTone,
   DownOutlined,
 } from "@ant-design/icons-vue"
-import { ref, toRefs } from "vue"
+import { ref, toRefs, computed } from "vue"
+import ScriptEditor from "@/components/editor/ScriptEditorSimple.vue"
+import { useStoreState } from "@/hooks/storeState"
 
 export default {
   components: {
@@ -638,6 +694,7 @@ export default {
     SearchOutlined,
     PlusCircleTwoTone,
     DownOutlined,
+    ScriptEditor,
   },
   props: {
     formItemData: {
@@ -675,6 +732,12 @@ export default {
       required: true,
     },
     activeColKey: Array,
+    scriptReadOnly: {
+      type: Boolean,
+      default() {
+        return false
+      },
+    },
   },
   emits: [
     "showRefModal",
@@ -685,6 +748,7 @@ export default {
     "onReset",
   ],
   setup(props, context) {
+    const { scriptEditor } = useStoreState("userSetting", ["scriptEditor"])
     const filterOption = (input, option) => {
       return (
         option.value.toLowerCase().indexOf(input.toLowerCase()) >= 0 ||
@@ -694,11 +758,56 @@ export default {
     const notEqualString = "(不一致)"
     const { activeColKey, formItemData } = toRefs(props)
     const formItem = formItemData
+    ;["Script", "EquipScript", "UnEquipScript"].forEach((attr) => {
+      if (formItem.value[attr] === undefined) {
+        formItem.value[attr] = ""
+      }
+    })
+
     const activeKey = ref(activeColKey.value)
     const formRef = ref()
     const handleExpandClick = (event) => {
       // If you don't want click extra trigger collapse, you can prevent this:
       event.stopPropagation()
+    }
+    const scriptEditorRef = ref()
+    const scriptEquipEditorRef = ref()
+    const scriptUnEquipEditorRef = ref()
+    const scriptEditorFontSize = computed(() => {
+      //强制刷新Script组件内的fontSize
+      let ret = scriptEditor.value.itemDB?.scriptFontSize || 16
+      scriptEditorRef.value?.refreshFontSize(ret)
+      scriptEquipEditorRef.value?.refreshFontSize(ret)
+      scriptUnEquipEditorRef.value?.refreshFontSize(ret)
+      return ret
+    })
+    const scriptTabSize = computed(() => {
+      let ret = scriptEditor.value.tab || 2
+      scriptEditorRef.value?.refreshTabSize(ret)
+      scriptEquipEditorRef.value?.refreshTabSize(ret)
+      scriptUnEquipEditorRef.value?.refreshTabSize(ret)
+      return ret
+    })
+    const scriptSoftTab = computed(() => {
+      let ret = scriptEditor.value.softTab ?? true
+      scriptEditorRef.value?.refreshUseSoftTabs(ret)
+      scriptEquipEditorRef.value?.refreshUseSoftTabs(ret)
+      scriptUnEquipEditorRef.value?.refreshUseSoftTabs(ret)
+      return ret
+    })
+    const onScriptChange = (script) => {
+      formItem.value.Script = script
+    }
+    const onEquipScriptChange = (script) => {
+      formItem.value.EquipScript = script
+    }
+    const onUnEquipScriptChange = (script) => {
+      formItem.value.UnEquipScript = script
+    }
+    const resetContent = (item) => {
+      scriptEditorRef.value?.resetContent(formItem.value.Script)
+      scriptEquipEditorRef.value?.resetContent(formItem.value.EquipScript)
+      scriptUnEquipEditorRef.value?.resetContent(formItem.value.UnEquipScript)
     }
     return {
       filterOption,
@@ -708,6 +817,16 @@ export default {
       tval: undefined,
       handleExpandClick,
       notEqualString,
+      scriptEditorRef,
+      scriptEquipEditorRef,
+      scriptUnEquipEditorRef,
+      scriptEditorFontSize,
+      scriptTabSize,
+      scriptSoftTab,
+      onScriptChange,
+      onEquipScriptChange,
+      onUnEquipScriptChange,
+      resetContent,
     }
   },
 }

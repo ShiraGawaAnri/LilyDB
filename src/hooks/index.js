@@ -4,4 +4,8 @@
 import useFileEncoding from "./useFileEncoding"
 import useBonusOptions from "./useBonusOptions"
 
+export function checkType(data) {
+  return Object.prototype.toString.call(data)
+}
+
 export { useFileEncoding, useBonusOptions }
