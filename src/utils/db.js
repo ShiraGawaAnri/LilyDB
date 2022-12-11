@@ -6,9 +6,9 @@ const userDb = new Dexie("User")
 
 const snippetDb = new Dexie("Snippets")
 
-userDb.version(5).stores({
+userDb.version(6).stores({
   lang: "&id,value",
-  updater: "&id,type,after_update_hint",
+  updater: "&id,type,pre_version,after_update_hint",
   scriptEditor: "&id,tab,softTab,itemDB,itemComboDB",
 })
 

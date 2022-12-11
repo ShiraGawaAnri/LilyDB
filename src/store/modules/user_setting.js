@@ -13,6 +13,7 @@ const state = {
     check_complete: true,
     status: "",
     type: 0,
+    pre_version: undefined,
     lastest_version: undefined,
     after_update_hint: false,
   },
@@ -54,6 +55,9 @@ const mutations = {
     state.updater.type = type
 
     userDb.updater.where("id").equals(0).modify({ type })
+  },
+  updateUpdaterPreVersion: (state, version) => {
+    state.updater.pre_version = version
   },
   updateUpdaterLVersion: (state, lastest_version) => {
     state.updater.lastest_version = lastest_version
@@ -167,6 +171,23 @@ const mutations = {
       }
     }
   },
+  addHisotryLoadedFiles: (state, { category, path }) => {
+    let recentHistory = state.history.list[0] || {
+      item_db: [],
+      item_combo_db: [],
+    }
+    if (recentHistory[category] === undefined) return
+    let name = path.split("\\").pop()
+    let history = {
+      name: undefined,
+      path: undefined,
+      hash: undefined,
+    }
+    history.name = name
+    history.path = path
+    recentHistory[category].push(history)
+    state.history.list[0] = recentHistory
+  },
 }
 
 const actions = {
@@ -185,6 +206,8 @@ const actions = {
     state.locale = langData?.value || state.locale
     const updaterData = await userDb.updater.get(0)
     state.updater.type = updaterData?.type || state.updater.type
+    state.updater.pre_version =
+      updaterData?.pre_version || state.updater.pre_version
     state.updater.after_update_hint =
       updaterData?.after_update_hint || state.updater.after_update_hint
     const scriptEditorData = await userDb.scriptEditor.get(0)
@@ -211,8 +234,10 @@ const getters = {
   getLocale: (state) => state.locale,
   getUpdater: (state) => state.updater,
   getDownloadProgress: (state) => state.download_progress,
+  getPreVersion: (state) => state.updater.pre_version,
   getLastestVersion: (state) => state.updater.lastest_version,
   getScriptEditor: (state) => state.scriptEditor,
+  getHistoryList: (state) => state.history.list,
 }
 
 //checkInited并不会等待返回,因此应该在初始化阶段就check

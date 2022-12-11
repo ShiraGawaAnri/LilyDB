@@ -106,6 +106,10 @@ export function parseItemDbYaml(
     item_db_info.data = [...Body]
     if (index === -1) {
       store.commit(`${moduleName}/addDataSource`, item_db_info)
+      store.commit(`userSetting/addHisotryLoadedFiles`, {
+        category: "item_db",
+        path: internal_path,
+      })
     } else {
       store.commit(`${moduleName}/updateCaches`, internal_path)
     }

@@ -17,6 +17,14 @@ const mutations = {
   },
   updateCaches: (state, path) => {
     let dataSource = state.datas.find((dataSource) => dataSource.path === path)
+    if (dataSource) {
+      dataSource.data.forEach((item) => {
+        let { Id, AegisName, Name, Slots, Type } = item
+        state.cache_id[Id] = { Id, AegisName, Name, Slots, Type }
+        state.cache_aegis[AegisName] = { Id, AegisName, Name, Slots, Type }
+        state.cache_name[Name] = { Id, AegisName, Name, Slots, Type }
+      })
+    }
   },
 }
 

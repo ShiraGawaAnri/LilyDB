@@ -126,12 +126,14 @@ export default defineComponent({
 
   setup() {
     const onCollapse = (collapsed, type) => {
-      console.log(collapsed, type)
+      //console.log(collapsed, type)
     }
 
     const onBreakpoint = (broken) => {
-      console.log(broken)
+      //console.log(broken)
     }
+
+    //
 
     return {
       selectedKeys: ref(["itemdb-service", "itemdb-server-service", "item_db"]),

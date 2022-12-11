@@ -544,6 +544,7 @@
       :width="720"
       :mask="false"
       :maskClosable="false"
+      :destroyOnClose="true"
     >
       <ItemDBForm
         :tableType="'view'"
@@ -1665,12 +1666,22 @@ export default defineComponent({
         referList.unshift(toRaw(item))
       }
     }
-
+    //创建新道具或更新道具
     const handleItemRefFinish = () => {
-      itemModalVisible.value = false
-      let Id = createNewItem["Id"]
-      let Path = createNewItem["Path"]
+      let { Id, AegisName, Path } = createNewItem
       //TODO 查找是否有同样Id或同样AegisName的
+      let targetItemDataSource = itemDatas.find(
+        (itemData) => itemData.path === Path && Array.isArray(itemData.data)
+      )
+      let diff = targetItemDataSource.data
+        .filter((item) => item.Id === Id || item.AegisName === AegisName)
+        .find((item) => item.Id !== Id || item.AegisName !== AegisName)
+      if (diff) {
+        message.warning(
+          `追加失败!新道具 ID:${Id} AegisName:${AegisName} 于文件:${Path} 中 发现近似道具! Id,AegisName必须一样或必须不一样!`
+        )
+        return
+      }
       createNewItem["Key"] = Path + Id
       const record = itemToRecord(createNewItem)
       const key = createNewItem["Key"]
@@ -1680,7 +1691,7 @@ export default defineComponent({
       record.NewCreate = false
       record.DefaultTab = false
       record.Key = key
-      updateOrSaveItem(createNewItem, createNewItem.Path, true)
+      updateOrSaveItem(record, createNewItem.Path, true)
       let newSource = {}
       Object.assign(newSource, defaultAttribute)
       Object.assign(newSource, record)
@@ -1696,6 +1707,7 @@ export default defineComponent({
         `成功追加新道具 ID:${record.Id} Name:${record.Name} 位于文件:${record.Path}末尾`
       )
       Object.assign(createNewItem, toRaw(defaultViewTabContent))
+      itemModalVisible.value = false
       return
     }
 
@@ -1717,6 +1729,7 @@ export default defineComponent({
               if (
                 item[key] === undefined ||
                 item[key] === 0 ||
+                (Array.isArray(newData[key]) && newData[key].length === 0) ||
                 (!Array.isArray(item[key]) &&
                   typeof item[key] === "object" &&
                   Object.keys(item[key]).length === 0)
@@ -1758,7 +1771,10 @@ export default defineComponent({
               newData[key] === undefined ||
               newData[key] === 0 ||
               newData[key] === false ||
-              (Array.isArray(newData[key]) && newData[key].length === 0)
+              (Array.isArray(newData[key]) && newData[key].length === 0) ||
+              (!Array.isArray(item[key]) &&
+                typeof item[key] === "object" &&
+                Object.keys(item[key]).length === 0)
             ) {
               delete newData[key]
             }
@@ -1793,6 +1809,7 @@ export default defineComponent({
           Footer: itemData.footer,
         }
         saveYamlSync(path, YAMLOBJECT, itemData.encoding)
+        store.commit(`itemDB/updateCaches`, path)
         refreshHistoryItem(item, path)
       }
     }
@@ -1867,6 +1884,7 @@ export default defineComponent({
         }
       }
     }
+
     const onSubmit = (item) => {
       let path = item.Path
       let record = itemToRecord(item)
