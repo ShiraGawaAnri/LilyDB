@@ -1729,7 +1729,7 @@ export default defineComponent({
               if (
                 item[key] === undefined ||
                 item[key] === 0 ||
-                (Array.isArray(newData[key]) && newData[key].length === 0) ||
+                (Array.isArray(item[key]) && item[key].length === 0) ||
                 (!Array.isArray(item[key]) &&
                   typeof item[key] === "object" &&
                   Object.keys(item[key]).length === 0)

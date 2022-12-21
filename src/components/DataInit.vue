@@ -29,8 +29,8 @@ export default {
     //   if (version.value !== preVersion.value && version.value !== undefined) {
     //   }
     // })
-
-    return {}
+    const tagModalVisible = ref(false)
+    return { tagModalVisible }
   },
 }
 </script>
