@@ -30,7 +30,9 @@ export default {
     //   }
     // })
     const tagModalVisible = ref(false)
-    return { tagModalVisible }
+    const handleTagRefOk = () => {}
+    const tagModalRefAfterClose = () => {}
+    return { tagModalVisible, handleTagRefOk, tagModalRefAfterClose }
   },
 }
 </script>

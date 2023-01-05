@@ -1745,17 +1745,28 @@ export default defineComponent({
                 newData[key] = data[key]
               }
               if (settings[key]) {
-                switch (settings[key]["type"]) {
-                  case "text-string":
-                    if (
-                      newData[key] &&
-                      typeof newData[key] === "string" &&
-                      newData[key] !== "" &&
-                      !newData[key].endsWith("\n")
-                    ) {
-                      newData[key] += "\n"
-                    }
-                    break
+                if (newData[key] !== undefined) {
+                  switch (settings[key]["type"]) {
+                    case "text-string":
+                      if (
+                        typeof newData[key] === "string" &&
+                        newData[key] !== "" &&
+                        !newData[key].endsWith("\n")
+                      ) {
+                        newData[key] += "\n"
+                      }
+                      break
+                    case "number":
+                      if (
+                        typeof newData[key] === "string" &&
+                        newData[key] !== "" &&
+                        !Number.isNaN(newData[key])
+                      ) {
+                        newData[key] = Number(newData[key])
+                      }
+
+                      break
+                  }
                 }
               }
             }
@@ -1787,17 +1798,27 @@ export default defineComponent({
               }
             }
             if (settings[key]) {
-              switch (settings[key]["type"]) {
-                case "text-string":
-                  if (
-                    newData[key] &&
-                    typeof newData[key] === "string" &&
-                    newData[key] !== "" &&
-                    !newData[key].endsWith("\n")
-                  ) {
-                    newData[key] += "\n"
-                  }
-                  break
+              if (newData[key] !== undefined) {
+                switch (settings[key]["type"]) {
+                  case "text-string":
+                    if (
+                      typeof newData[key] === "string" &&
+                      newData[key] !== "" &&
+                      !newData[key].endsWith("\n")
+                    ) {
+                      newData[key] += "\n"
+                    }
+                    break
+                  case "number":
+                    if (
+                      typeof newData[key] === "string" &&
+                      newData[key] !== "" &&
+                      !Number.isNaN(newData[key])
+                    ) {
+                      newData[key] = Number(newData[key])
+                    }
+                    break
+                }
               }
             }
           }
@@ -1864,17 +1885,27 @@ export default defineComponent({
               newData[key] = data[key]
             }
             if (settings[key]) {
-              switch (settings[key]["type"]) {
-                case "text-string":
-                  if (
-                    newData[key] &&
-                    typeof newData[key] === "string" &&
-                    newData[key] !== "" &&
-                    !newData[key].endsWith("\n")
-                  ) {
-                    newData[key] += "\n"
-                  }
-                  break
+              if (newData[key] !== undefined) {
+                switch (settings[key]["type"]) {
+                  case "text-string":
+                    if (
+                      typeof newData[key] === "string" &&
+                      newData[key] !== "" &&
+                      !newData[key].endsWith("\n")
+                    ) {
+                      newData[key] += "\n"
+                    }
+                    break
+                  case "number":
+                    if (
+                      typeof newData[key] === "string" &&
+                      newData[key] !== "" &&
+                      !Number.isNaN(newData[key])
+                    ) {
+                      newData[key] = Number(newData[key])
+                    }
+                    break
+                }
               }
             }
           }
