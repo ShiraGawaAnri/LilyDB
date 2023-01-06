@@ -10,7 +10,7 @@ const path = window["path"]
 const fs = window["fs"]
 const __dirname = path.resolve(path.dirname(""))
 
-export function readYamlSync(path, encoding = "gbk") {
+export function readYamlSync(path, encoding = "GBK") {
   try {
     let buffer = fs.readFileSync(path)
     if (encoding === "AUTO") {
@@ -35,7 +35,7 @@ export function readYamlSync(path, encoding = "gbk") {
   }
 }
 
-export function saveYamlSync(path, object, encoding = "gbk") {
+export function saveYamlSync(path, object, encoding = "GBK") {
   let yamlString = YAML.stringify(object, {
     defaultStringType: "PLAIN",
     blockQuote: "literal",
@@ -75,7 +75,7 @@ export function parseItemDbYaml(
   prefix,
   internal_path,
   newAdd,
-  encoding = "gbk"
+  encoding = "GBK"
 ) {
   const { data } = readYamlSync(internal_path, encoding)
   const { Header, Body, Footer } = data
