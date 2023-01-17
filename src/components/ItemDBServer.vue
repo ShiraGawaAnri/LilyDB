@@ -1632,32 +1632,41 @@ export default defineComponent({
     const itemModalRefAfterClose = () => {}
     const onCreateByThis = (item) => {
       copyFromItem(createNewItem, item)
-      createNewItem["FormSetting"] = item["FormSetting"]
-      createNewItem["Path"] = item["Path"]
-      createNewItem["SourceData"] = item["SourceData"]
-      createNewItem["NewCreate"] = false
-      createNewItem["DefaultTab"] = false
-
+      createNewItem.FormSetting = item.FormSetting
+      createNewItem.Path = item.Path
+      createNewItem.SourceData = item.SourceData
+      createNewItem.NewCreate = false
+      createNewItem.DefaultTab = false
       itemModalVisible.value = true
     }
     const onCreate = () => {
-      createNewItem["NewCreate"] = true
-      createNewItem["DefaultTab"] = false
+      createNewItem.NewCreate = true
+      createNewItem.DefaultTab = false
       itemModalVisible.value = true
     }
+    const getPathFromRecrod = (record) => {
+      let path = undefined
+      if (record.FullPath && record.FullPath !== "") {
+        path = record.FullPath
+      } else if (record.Path && record.Path !== "") {
+        path = record.Path
+      }
+      return path
+    }
     const onAddRefer = (record) => {
+      let fromPath = getPathFromRecrod(record) || activeRightTabKey.value
       if (
         _.findIndex(referList, {
-          Path: activeRightTabKey.value,
+          Path: fromPath,
           Id: record.Id,
         }) === -1
       ) {
-        let key = activeRightTabKey.value + record.Id
+        let key = fromPath + record.Id
         const item = Object.assign({}, defaultViewTabContent)
         const sourceData = Object.assign({}, defaultAttribute)
         copyFromRecord(item, record)
         copyFromRecord(sourceData, record)
-        item.Path = activeRightTabKey
+        item.Path = fromPath
         item.Key = key
         item.SourceData = sourceData
         item.FormSetting = {}
@@ -1727,8 +1736,7 @@ export default defineComponent({
             if (data.Id !== item.Id) continue
             for (let key of defaultKeys) {
               if (
-                item[key] === undefined ||
-                item[key] === 0 ||
+                !item[key] ||
                 (Array.isArray(item[key]) && item[key].length === 0) ||
                 (!Array.isArray(item[key]) &&
                   typeof item[key] === "object" &&
@@ -1779,9 +1787,7 @@ export default defineComponent({
           for (let key of defaultKeys) {
             newData[key] = item[key]
             if (
-              newData[key] === undefined ||
-              newData[key] === 0 ||
-              newData[key] === false ||
+              !newData[key] ||
               (Array.isArray(newData[key]) && newData[key].length === 0) ||
               (!Array.isArray(item[key]) &&
                 typeof item[key] === "object" &&
@@ -1868,8 +1874,7 @@ export default defineComponent({
           if (data.Id !== item.Id) continue
           for (let key of defaultKeys) {
             if (
-              item[key] === undefined ||
-              item[key] === 0 ||
+              !item[key] ||
               (!Array.isArray(item[key]) &&
                 typeof item[key] === "object" &&
                 Object.keys(item[key]).length === 0)
@@ -2256,11 +2261,12 @@ export default defineComponent({
     }
 
     const onJoinViewTab = (record) => {
-      let key = activeRightTabKey.value + record.Id
+      let fromPath = getPathFromRecrod(record) || activeRightTabKey.value
+      let key = fromPath + record.Id
       let index = _.findIndex(
         viewTabContent,
         (item) =>
-          item.Path === activeRightTabKey.value &&
+          item.Path === fromPath &&
           item.Id === record.Id &&
           item.DefaultTab !== true
       )
@@ -2272,7 +2278,7 @@ export default defineComponent({
       const sourceData = Object.assign({}, defaultAttribute)
       copyFromRecord(obj, record)
       copyFromRecord(sourceData, record)
-      obj.Path = activeRightTabKey
+      obj.Path = fromPath
       obj.Key = key
       obj.SourceData = sourceData
       obj.FormSetting = {}
@@ -2325,11 +2331,12 @@ export default defineComponent({
     }
 
     const onReplaceView = (record) => {
-      let key = activeRightTabKey.value + record.Id
+      let fromPath = getPathFromRecrod(record) || activeRightTabKey.value
+      let key = fromPath + record.Id
       let index = _.findIndex(
         viewTabContent,
         (item) =>
-          item.Path === activeRightTabKey.value &&
+          item.Path === fromPath &&
           item.Id === record.Id &&
           item.DefaultTab !== true
       )
@@ -2338,7 +2345,7 @@ export default defineComponent({
         return
       }
       if (
-        viewTabContent[0].Path === activeRightTabKey.value &&
+        viewTabContent[0].Path === fromPath &&
         viewTabContent[0].Id === record.Id
       ) {
         return
@@ -2351,7 +2358,7 @@ export default defineComponent({
       copyFromRecord(viewTabContent[index], record)
       viewTabContent[index].DefaultTab = true
       viewTabContent[index].Key = "default"
-      viewTabContent[index].Path = activeRightTabKey.value
+      viewTabContent[index].Path = fromPath
       viewTabContent[index].FormSetting = {}
       viewTabContent[index].FormReset = false
       viewTabContent[index].Watches = []
